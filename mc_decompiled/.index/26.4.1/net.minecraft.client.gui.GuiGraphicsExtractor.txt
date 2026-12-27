@@ -1,0 +1,34 @@
+net.minecraft.client.gui.GuiGraphicsExtractor (client, 26.4.1) — extract-pass GUI/HUD draw target.
+
+Verified client_src (net/minecraft/client/gui/GuiGraphicsExtractor.java):
+Mouse/frame state:
+- public int mouseX() / public int mouseY()       // return -1 while mouse suppression is active (:136/:140)
+- public void extractWithoutMouse(Runnable extraction)  // sets mouseSuppressed for the runnable (:144)
+- public DeltaTracker deltaTracker()              // :132
+- public float partialTicks()                     // :155
+- public int guiWidth() / public int guiHeight()  // :167/:171
+- public void nextStratum() / blurBeforeThisStratum() / requestCursor(CursorType) / applyCursor(Window)
+- public void enableScissor(int x0,int y0,int x1,int y1) / disableScissor()
+- public boolean containsPointInScissor(int x,int y)
+- public Matrix3x2fStack pose()
+
+Drawing (GuiPipeline instead of RenderPipeline):
+- public void fill(int x0,int y0,int x1,int y1,int col)                    // uses GuiPipeline.DEFAULT
+- public void fill(GuiPipeline, int x0,int y0,int x1,int y1,int col)
+- public void fill(GuiPipeline, TextureSetup, int x0,int y0,int x1,int y1)
+- public void fillGradient(int x0,int y0,int x1,int y1,int col1,int col2)
+- public void outline(int x,int y,int width,int height,int color)
+- public void horizontalLine(int x0,int x1,int y,int col) / verticalLine(int x,int y0,int y1,int col)
+- public void blit(GuiPipeline, Identifier texture, int x,int y,float u,float v,int w,int h,int texW,int texH[, int color])
+- public void blit(GuiPipeline, Identifier texture, int x,int y,float u,float v,int w,int h,int srcW,int srcH,int texW,int texH[, int color])
+- public void blit(Identifier location, int x0,int y0,int x1,int y1, float u0,float u1,float v0,float v1)  // :343
+- public void blit(GpuTextureView, GpuSampler, int x0,int y0,int x1,int y1, float u0,float u1,float v0,float v1)  // :347
+- public void blitSprite(GuiPipeline, Identifier location, int x,int y,int width,int height[, float alpha|int color])
+- public void blitSprite(GuiPipeline, Identifier location, int spriteW,int spriteH,int texX,int texY,int x,int y,int w,int h[, int color])
+- public void blitSprite(GuiPipeline, TextureAtlasSprite sprite, int x,int y,int width,int height[, int color])
+- public void text(Font,String|Component|FormattedCharSequence,int x,int y,int color[, boolean dropShadow])
+- public void centeredText(Font,...,int x,int y,int color)
+- public int textWithWordWrap(Font, FormattedText, int x,int y,int width,int col[, boolean dropShadow])
+- public void textWithBackdrop(Font, Component, int x,int y,int textW,int textCol)
+- public void item(ItemStack,int x,int y) / item(ItemStack,int x,int y,int seed) / item(LivingEntity,ItemStack,int x,int y,int seed)
+- public void fakeItem(ItemStack,int x,int y[, int seed])

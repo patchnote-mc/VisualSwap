@@ -5,11 +5,12 @@ import com.patchnote.visualswap.VisualSwap;
 import com.patchnote.visualswap.client.utils.ColorHelpers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -18,7 +19,7 @@ import org.jspecify.annotations.NonNull;
 import java.util.function.Supplier;
 
 /// The classic HSV pinwheel: hue around the ring, saturation from centre to rim. The wheel image (value = 1) is baked
-/// once into a {@link DynamicTexture} and tinted grey at draw time to show the current value; a small cursor marks the
+/// once into a GPU texture and tinted grey at draw time to show the current value; a small cursor marks the
 /// current hue/saturation. Click or drag picks.
 final class HueSatWheel extends AbstractWidget
 {
@@ -46,7 +47,8 @@ final class HueSatWheel extends AbstractWidget
         ensureTexture();
     }
 
-    /// Bake the value=1 wheel once per session; TextureManager.register replaces safely if ever re-run.
+    /// Bake the value=1 wheel once per session into a TextureResources GPU texture (DynamicTexture was removed in
+    /// 26.4.1), exposed to TextureManager through ExternalTextureProvider.
     private static void ensureTexture()
     {
         if (textureRegistered) return;
@@ -68,20 +70,22 @@ final class HueSatWheel extends AbstractWidget
                 image.setPixel(x, y, ColorHelpers.hsvToArgb(hue, Math.min(r, 1f), 1f, alpha));
             }
         }
-        // DynamicTexture takes ownership of the image and uploads in its constructor
-        Minecraft.getInstance().getTextureManager().register(TEXTURE, new DynamicTexture(TEXTURE::toString, image));
+        // TextureResources uploads the image to the GPU; the provider exposes it under TEXTURE
+        TextureResources resources = TextureResources.from2dImage(TEXTURE::toString, image);
+        image.close();
+        Minecraft.getInstance().getTextureManager().registerProvider(TEXTURE, new ExternalTextureProvider(resources));
         textureRegistered = true;
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g)
     {
         float[] hsv = this.hsv.get();
 
         // the baked wheel is value=1; multiplying by grey darkens every pixel to the current value
         int v = Math.clamp(Math.round(hsv[2] * 255f), 0, 255);
         int valueTint = 0xFF000000 | (v << 16) | (v << 8) | v;
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX(), getY(), 0f, 0f, SIZE, SIZE, SIZE, SIZE, valueTint);
+        g.blit(GuiPipeline.TEXTURED, TEXTURE, getX(), getY(), 0f, 0f, SIZE, SIZE, SIZE, SIZE, valueTint);
 
         // cursor at the current hue/sat
         float radius = SIZE / 2f;

@@ -1,0 +1,19 @@
+net.minecraft.client.renderer.pipeline.RenderPipelines (client, 26.4.1) — built-in pipeline registry/factory.
+
+Verified client_src (net/minecraft/client/renderer/pipeline/RenderPipelines.java):
+- Package moved from net.minecraft.client.renderer.RenderPipelines (26.2) to
+  net.minecraft.client.renderer.pipeline.RenderPipelines (26.4.1).
+- 26.2 constants GUI / GUI_INVERT / GUI_TEXTURED are gone; GUI elements use GuiPipeline.*.
+- public static RenderPipeline gui(GuiParameters params)   // :513
+  // GLOBALS + PROJECTION + DYNAMIC_TRANSFORMS; colorTargetState = params.variant().colorTargetState();
+  // QUADS; if variant.isTextured(): core/position_tex_color v+f, SAMPLER0, POSITION_TEX_COLOR
+  // else: core/gui v+f, POSITION_COLOR.
+- public record GuiParameters(GuiRenderPipelineVariant variant)   // :566
+- public static Stream<PipelineCache.Key> dynamicPipelinesToPrecompile(context)
+  // precompiles all GuiRenderPipelineVariant values via gui(...) on RenderPassLayouts.COLOR_ONLY;
+  // custom mod pipelines are NOT in this list and compile lazily through PipelineCache.
+
+Variant enum-like class: net.minecraft.client.renderer.pipeline.variant.GuiRenderPipelineVariant
+- record (String name, boolean isTextured, ColorTargetState colorTargetState)
+- constants DEFAULT, INVERT, TEXT_HIGHLIGHT, TEXTURED, TEXTURED_PREMULTIPLIED_ALPHA,
+  OPAQUE_TEXTURED_BACKGROUND, NAUSEA_OVERLAY, VIGNETTE, CROSSHAIR, MOJANG_LOGO; values().

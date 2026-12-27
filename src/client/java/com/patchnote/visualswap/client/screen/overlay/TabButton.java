@@ -39,7 +39,7 @@ final class TabButton extends AbstractWidget
     public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick) { this.onPress.run(); }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g)
     {
         boolean sel = this.selected.getAsBoolean();
         int bg = sel ? BG_SELECTED : isHovered() ? BG_HOVERED : BG_IDLE;

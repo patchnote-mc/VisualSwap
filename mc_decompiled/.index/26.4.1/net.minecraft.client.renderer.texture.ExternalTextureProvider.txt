@@ -1,0 +1,16 @@
+net.minecraft.client.renderer.texture.ExternalTextureProvider (client, 26.4.1) — TextureProvider for externally owned textures.
+
+Verified client_src (net/minecraft/client/renderer/texture/ExternalTextureProvider.java):
+- public class ExternalTextureProvider implements TextureProvider<ExternalTexture, TextureHandle>
+- public ExternalTextureProvider(TextureHandle handle, Dumper dumper)
+- public ExternalTextureProvider(TextureResources resources)   // dumper = resources::dumpContents
+- prepareState(...) / missingState() -> new ExternalTexture(handle)
+- createTexture(state, identifier) -> state.handle  // same handle
+- releaseTexture(TextureHandle texture) -> NO-OP  // caller owns/closes the handle
+- public record ExternalTexture(TextureHandle handle) implements TextureProvider.IntermediaryResources
+  // close() is a NO-OP
+- @FunctionalInterface Dumper { void dumpContents(Identifier, Path); }
+
+Ownership pattern in vanilla (FaviconTexture.clear, SkinTextureDownloader, MapTextureManager):
+registerProvider(id, new ExternalTextureProvider(resources)); when replacing/clearing call
+textureManager.release(id) then oldResources.close() yourself.

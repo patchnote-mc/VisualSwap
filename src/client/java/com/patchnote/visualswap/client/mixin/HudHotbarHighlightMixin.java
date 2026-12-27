@@ -1,7 +1,6 @@
 package com.patchnote.visualswap.client.mixin;
 
 import com.patchnote.visualswap.client.hud.SwapHotbarHighlight;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.world.entity.player.Player;
@@ -16,10 +15,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class HudHotbarHighlightMixin
 {
     @Inject(
-            method = "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V",
+            method = "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V",
             at = @At("HEAD")
     )
-    private void visualSwap$highlightSlot(GuiGraphicsExtractor graphics, int x, int y, DeltaTracker deltaTracker,
+    private void visualSwap$highlightSlot(GuiGraphicsExtractor graphics, int x, int y,
                                           Player player,
                                           ItemStack itemStack, int seed, CallbackInfo ci)
     { SwapHotbarHighlight.INSTANCE.highlightSlot(graphics, x, y); }

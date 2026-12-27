@@ -12,6 +12,7 @@ import com.patchnote.visualswap.client.screen.overlay.ColorPickerOverlay;
 import com.patchnote.visualswap.client.screen.overlay.OverlayManager;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -20,7 +21,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -72,6 +72,10 @@ public final class VisualSwapConfigScreen extends Screen
             "textures/gui/menu_list_background.png");
     private static final Identifier INWORLD_MENU_LIST_BACKGROUND = Identifier.withDefaultNamespace(
             "textures/gui/inworld_menu_list_background.png");
+    private static final Identifier INWORLD_HEADER_SEPARATOR = Identifier.withDefaultNamespace(
+            "textures/gui/inworld_header_separator.png");
+    private static final Identifier INWORLD_FOOTER_SEPARATOR = Identifier.withDefaultNamespace(
+            "textures/gui/inworld_footer_separator.png");
 
     private final Screen parent;
 
@@ -996,14 +1000,14 @@ public final class VisualSwapConfigScreen extends Screen
     public void removed() { ItemFlashPreview.clear(); }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a)
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics)
     {
         styleScrollPanel(graphics);
-        // move mouse offscreen for screen's widget when modal is opened
-        boolean modal = this.overlays.isModalOpen();
-        super.extractRenderState(graphics, modal ? -1 : mouseX, modal ? -1 : mouseY, a);
+        // suppress hover for the page's widgets when a modal overlay is open
+        if (this.overlays.isModalOpen()) graphics.extractWithoutMouse(() -> super.extractRenderState(graphics));
+        else super.extractRenderState(graphics);
         addStatusMarker(graphics);
-        this.overlays.extract(graphics, mouseX, mouseY, a);
+        this.overlays.extract(graphics);
     }
 
     private void styleScrollPanel(GuiGraphicsExtractor graphics)
@@ -1017,12 +1021,12 @@ public final class VisualSwapConfigScreen extends Screen
         boolean inWorld = this.minecraft.level != null;
 
         Identifier background = inWorld ? INWORLD_MENU_LIST_BACKGROUND : MENU_LIST_BACKGROUND;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, background, x, y, (float) (x + w), (float) (y + h), w, h, 32, 32);
+        graphics.blit(GuiPipeline.TEXTURED, background, x, y, (float) (x + w), (float) (y + h), w, h, 32, 32);
 
         Identifier headerSeparator = inWorld ? INWORLD_HEADER_SEPARATOR : HEADER_SEPARATOR;
         Identifier footerSeparator = inWorld ? INWORLD_FOOTER_SEPARATOR : FOOTER_SEPARATOR;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, headerSeparator, x, y - 2, 0.0f, 0.0f, w, 2, 32, 2);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, footerSeparator, x, y + h, 0.0f, 0.0f, w, 2, 32, 2);
+        graphics.blit(GuiPipeline.TEXTURED, headerSeparator, x, y - 2, 0.0f, 0.0f, w, 2, 32, 2);
+        graphics.blit(GuiPipeline.TEXTURED, footerSeparator, x, y + h, 0.0f, 0.0f, w, 2, 32, 2);
     }
 
     private void addStatusMarker(GuiGraphicsExtractor graphics)

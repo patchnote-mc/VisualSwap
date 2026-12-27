@@ -140,7 +140,7 @@ public final class RuleColumnsHeader extends AbstractContainerWidget
     protected int contentHeight() { return getHeight(); }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g)
     {
         int left = getX() + CONTENT_PAD;
         int right = getX() + getWidth() - CONTENT_PAD;
@@ -174,11 +174,11 @@ public final class RuleColumnsHeader extends AbstractContainerWidget
         this.searchBox.setY(widgetY);
         this.searchBox.setWidth(Math.max(20, (onX - GAP) - boxX));
 
-        this.searchBox.extractRenderState(g, mouseX, mouseY, a);
-        this.colorSwatch.extractRenderState(g, mouseX, mouseY, a);
-        this.addButton.extractRenderState(g, mouseX, mouseY, a);
-        this.clearButton.extractRenderState(g, mouseX, mouseY, a);
-        this.resetButton.extractRenderState(g, mouseX, mouseY, a);
+        this.searchBox.extractRenderState(g);
+        this.colorSwatch.extractRenderState(g);
+        this.addButton.extractRenderState(g);
+        this.clearButton.extractRenderState(g);
+        this.resetButton.extractRenderState(g);
     }
 
     /// The X of the colour-column swatch, derived from the same right-anchored maths as the rows so it lines up above

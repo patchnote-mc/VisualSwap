@@ -1,0 +1,14 @@
+com.mojang.blaze3d.pipeline.PipelineCache (client, 26.4.1) — lazy compiled-pipeline cache.
+
+Verified client_src (com/mojang/blaze3d/pipeline/PipelineCache.java):
+- public PipelineCache(PipelineBuilder pipelineBuilder, ShaderSource shaderSource)
+- public @Nullable CompiledRenderPipeline get(RenderPipeline pipeline, RenderPassLayout.Subpass subpass)
+- public @Nullable CompiledRenderPipeline get(Key key)
+  // on miss: pipelineBuilder.compilePipeline(key.pipeline(), key.subpass(), shaderSource).finishCompile();
+  // caches and returns it (null if compile failed)
+- public record Key(RenderPipeline pipeline, RenderPassLayout.Subpass subpass)
+
+Related (com/mojang/blaze3d/systems/RenderSystem.java):
+- getCompiledPipeline(RenderPipeline, RenderPassLayout.Subpass) tries currentPipelineCache then
+  fallbackPipelineCache, compiling on demand. A custom RenderPipeline not listed by
+  RenderPipelines.dynamicPipelinesToPrecompile therefore still compiles lazily at draw time.

@@ -107,7 +107,7 @@ public final class FlashRuleRow extends AbstractContainerWidget
                 DELETE_WIDTH, Icons.RESET, Component.translatable("gui.visual-swap.tooltip.revert_rule"),
                 () -> this.list.revertRule(this)
         );
-        this.revertButton.visible = false;   // delete is shown until the first extract flips this per the rule's state
+        this.revertButton.setVisible(false);   // delete is shown until the first extract flips this per the rule's state
 
         this.colorSwatch.setOnPress(this::openColorPicker);
         this.colorSwatch.setClickable(list.preset().isColorEditable());
@@ -274,7 +274,7 @@ public final class FlashRuleRow extends AbstractContainerWidget
     protected int contentHeight() { return getHeight(); }  // == height, so there is nothing to scroll
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g)
     {
         int left = getX() + CONTENT_PAD;
         int right = getX() + getWidth() - CONTENT_PAD;
@@ -296,8 +296,8 @@ public final class FlashRuleRow extends AbstractContainerWidget
         // A modified rule offers a revert (to its saved value); otherwise the delete button occupies the slot. Evaluated
         // live because in-row edits flip isModified() without a screen rebuild (same as the left-gutter marker below).
         boolean modified = this.rule.isModified();
-        this.revertButton.visible = modified;
-        this.deleteButton.visible = !modified;
+        this.revertButton.setVisible(modified);
+        this.deleteButton.setVisible(!modified);
         IconButton actionButton = modified ? this.revertButton : this.deleteButton;
 
         actionButton.setPosition(deleteX, widgetY);
@@ -317,15 +317,15 @@ public final class FlashRuleRow extends AbstractContainerWidget
         this.itemBox.setY(widgetY);
         this.itemBox.setWidth(boxW);
 
-        this.previewButton.extractRenderState(g, mouseX, mouseY, a);
-        this.itemBox.extractRenderState(g, mouseX, mouseY, a);
-        this.onButton.extractRenderState(g, mouseX, mouseY, a);
-        this.configButton.extractRenderState(g, mouseX, mouseY, a);
-        this.colorSwatch.extractRenderState(g, mouseX, mouseY, a);
-        this.moveUpButton.extractRenderState(g, mouseX, mouseY, a);
-        this.moveDownButton.extractRenderState(g, mouseX, mouseY, a);
-        this.duplicateButton.extractRenderState(g, mouseX, mouseY, a);
-        actionButton.extractRenderState(g, mouseX, mouseY, a);
+        this.previewButton.extractRenderState(g);
+        this.itemBox.extractRenderState(g);
+        this.onButton.extractRenderState(g);
+        this.configButton.extractRenderState(g);
+        this.colorSwatch.extractRenderState(g);
+        this.moveUpButton.extractRenderState(g);
+        this.moveDownButton.extractRenderState(g);
+        this.duplicateButton.extractRenderState(g);
+        actionButton.extractRenderState(g);
 
         // left-gutter marker: the unsaved-changes dot — green when newly added, orange when an existing rule was edited.
         int marker = this.rule.isNew() ? NEW_ARGB : this.rule.isModified() ? MODIFIED_ARGB : 0;

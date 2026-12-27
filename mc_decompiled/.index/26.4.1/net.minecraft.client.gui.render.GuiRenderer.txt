@@ -1,0 +1,12 @@
+net.minecraft.client.gui.render.GuiRenderer (client, 26.4.1) — consumes GUI render states / executes draws.
+
+Verified client_src (net/minecraft/client/gui/render/GuiRenderer.java):
+- ELEMENT_SORT_COMPARATOR sorts by scissorArea, then GuiPipeline::getSortKey,
+  then TextureSetup sort key (line 87).
+- addElementToMesh(GuiElementRenderState): RenderPipeline pipeline = elementState.pipeline().pipeline();
+  batches draws by pipeline identity + scissor + textureSetup; appends POSITION_TEX_COLOR verts
+  via pipeline.getVertexFormatBinding(0) + pipeline.getPrimitiveTopology() (lines 214-222).
+- executeDraw(Draw, RenderPass): renderPass.setPipeline(
+      RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
+  -> custom RenderPipeline (not precompiled) compiles on demand through PipelineCache fallback.
+- render pass created with RenderPassLayouts.COLOR_ONLY (line 204).

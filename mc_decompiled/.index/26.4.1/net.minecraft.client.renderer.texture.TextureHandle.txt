@@ -1,0 +1,8 @@
+net.minecraft.client.renderer.texture.TextureHandle (client, 26.4.1) — minimal bound texture handle.
+
+Verified client_src (net/minecraft/client/renderer/texture/TextureHandle.java):
+- public interface TextureHandle {
+    GpuTextureView textureView();
+    GpuSampler sampler();
+  }
+Implemented by TextureResources (adds gpu texture + close/dump).

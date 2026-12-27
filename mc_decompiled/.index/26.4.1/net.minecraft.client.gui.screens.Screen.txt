@@ -1,0 +1,18 @@
+net.minecraft.client.gui.screens.Screen (client, 26.4.1) — screen base; extract model.
+
+Verified client_src (net/minecraft/client/gui/screens/Screen.java):
+- public final void extractRenderStateWithTooltipAndSubtitles(GuiGraphicsExtractor graphics)  // :125
+  // nextStratum -> extractBackground -> nextStratum -> extractRenderState -> extractDeferredElements
+- public void extractRenderState(GuiGraphicsExtractor graphics)   // :134 — NO mouseX/mouseY/partialTick args;
+  // default loops this.renderables and calls renderable.extractRenderState(graphics)
+- public void extractBackground(GuiGraphicsExtractor graphics)    // :466
+- protected void extractMenuBackground(GuiGraphicsExtractor graphics[, int x,int y,int w,int h])  // :498/:502
+- Separator identifiers:
+    public static final HEADER_SEPARATOR = textures/gui/header_separator.png
+    public static final FOOTER_SEPARATOR = textures/gui/footer_separator.png
+    private static final INWORLD_HEADER_SEPARATOR = textures/gui/inworld_header_separator.png
+    private static final INWORLD_FOOTER_SEPARATOR = textures/gui/inworld_footer_separator.png
+  // INWORLD ones are private — re-declare in mod screen to match vanilla in-world separators
+- MENU_BACKGROUND, MENU_LIST_BACKGROUND, INWORLD_MENU_LIST_BACKGROUND public; INWORLD_MENU_BACKGROUND private.
+- Mouse coords for custom extract code come from graphics.mouseX()/mouseY() (or suppress with
+  graphics.extractWithoutMouse(runnable)).

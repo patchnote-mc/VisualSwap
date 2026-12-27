@@ -1,0 +1,12 @@
+net.minecraft.client.renderer.BindGroupLayouts (client, 26.4.1) — static BindGroupLayout constants.
+
+Verified client_src (net/minecraft/client/renderer/BindGroupLayouts.java):
+- public static final BindGroupLayout DYNAMIC_TRANSFORMS  // uniform "DynamicTransforms" (UNIFORM_BUFFER)
+- public static final BindGroupLayout PROJECTION         // uniform "Projection"
+- public static final BindGroupLayout GLOBALS            // uniform "Globals"
+- public static final BindGroupLayout SAMPLER0 / SAMPLER1 / SAMPLER2  // COMBINED_IMAGE_SAMPLER
+- (also CHUNK_SECTION, TERRAIN_INFO, FOG, LIGHTING, SKY_SAMPLER, etc.)
+
+GUI textured layout order used by RenderPipelines.gui (26.4.1):
+  GLOBALS, PROJECTION, DYNAMIC_TRANSFORMS, SAMPLER0
+Non-textured GUI: GLOBALS, PROJECTION, DYNAMIC_TRANSFORMS.

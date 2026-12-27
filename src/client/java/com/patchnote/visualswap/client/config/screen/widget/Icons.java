@@ -2,7 +2,7 @@ package com.patchnote.visualswap.client.config.screen.widget;
 
 import com.patchnote.visualswap.VisualSwap;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /// The config screen's button icons — Material Symbols glyphs rasterized to white 128×128 PNGs by `.gen/gen_icons.py`
@@ -33,7 +33,7 @@ public final class Icons
     /// filtering.
     public static void blit(GuiGraphicsExtractor g, Identifier icon, int x, int y, int size, int argb)
     {
-        g.blit(RenderPipelines.GUI_TEXTURED, icon, x, y, 0.0f, 0.0f, size, size, TEX, TEX, TEX, TEX, argb);
+        g.blit(GuiPipeline.TEXTURED, icon, x, y, 0.0f, 0.0f, size, size, TEX, TEX, TEX, TEX, argb);
     }
 
     private static Identifier of(String name)

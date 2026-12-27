@@ -105,19 +105,19 @@ public final class OverlayManager
     /* RENDER */
 
     /// Draw the overlay layer — call at the END of the screen's extract so overlays sit above everything.
-    public void extract(GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    public void extract(GuiGraphicsExtractor g)
     {
         if (this.overlay != null)
         {
             g.nextStratum();
-            this.overlay.extractRenderState(g, mouseX, mouseY, a);
+            this.overlay.extractRenderState(g);
         }
         if (this.tooltip != null)
         {
             if (this.tooltipRequested)
             {
                 g.nextStratum();
-                this.tooltip.extractRenderState(g, mouseX, mouseY, a);
+                this.tooltip.extractRenderState(g);
             }
             else
             {
