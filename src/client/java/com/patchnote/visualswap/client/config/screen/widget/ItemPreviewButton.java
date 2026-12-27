@@ -43,7 +43,7 @@ final class ItemPreviewButton extends AbstractWidget
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g)
     {
         int x = getX();
         int y = getY();

@@ -1,0 +1,9 @@
+FQCN: net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement (module fabric-rendering-v1)
+Verified fabric_decompiled/sources/0.170.1+26.4.1/fabric-rendering-v1 on 2026-12-27.
+
+@FunctionalInterface
+public interface HudElement extends net.minecraft.client.gui.components.Updatable {
+  void extractRenderState(GuiGraphicsExtractor graphics);   // functional method; 26.4.1 removed the DeltaTracker param
+  @Override default void update(DeltaTracker deltaTracker) {} // inherited from Updatable; no-op default, called once per frame even when hidden
+}
+HUD elements are registered via HudElementRegistry.

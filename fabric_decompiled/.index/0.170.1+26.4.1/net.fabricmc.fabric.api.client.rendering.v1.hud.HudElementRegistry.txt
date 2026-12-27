@@ -1,0 +1,13 @@
+FQCN: net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry (module fabric-rendering-v1)
+Verified fabric_decompiled/sources/0.170.1+26.4.1/fabric-rendering-v1 on 2026-12-27.
+
+public interface HudElementRegistry (static methods):
+  addFirst(Identifier id, HudElement element)
+  addLast(Identifier id, HudElement element)
+  attachElementBefore(Identifier beforeThis, Identifier identifier, HudElement element)
+  attachElementAfter(Identifier afterThis, Identifier identifier, HudElement element)
+    // attaches inherit the anchored vanilla element's render condition (e.g. Hud#isHidden())
+  removeElement(Identifier identifier)
+  replaceElement(Identifier identifier, Function<HudElement, HudElement> replacer)
+VanillaHudElements holds the vanilla identifiers (HOTBAR, MISC_OVERLAYS, CROSSHAIR, ...).
+Signatures match 0.150.1+26.2 in the checked surface.

@@ -212,10 +212,10 @@ public final class ColorPickerOverlay extends Overlay
     private void setMode(Mode mode)
     {
         this.mode = mode;
-        this.wheelWidgets.forEach(w -> w.visible = mode == Mode.WHEEL);
-        this.sliderWidgets.forEach(w -> w.visible = mode == Mode.SLIDERS);
-        this.hexBox.visible = mode == Mode.HEX;
-        if (this.hexAlpha != null) this.hexAlpha.visible = mode == Mode.HEX;
+        this.wheelWidgets.forEach(w -> w.setVisible(mode == Mode.WHEEL));
+        this.sliderWidgets.forEach(w -> w.setVisible(mode == Mode.SLIDERS));
+        this.hexBox.setVisible(mode == Mode.HEX);
+        if (this.hexAlpha != null) this.hexAlpha.setVisible(mode == Mode.HEX);
     }
 
     private int argb()
@@ -272,7 +272,7 @@ public final class ColorPickerOverlay extends Overlay
     }
 
     @Override
-    protected void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractContent(GuiGraphicsExtractor g)
     {
         extractColorChip(g);
         g.fill(contentX(), bodyY() - 4, contentX() + CONTENT_W, bodyY() - 3, DIVIDER);  // under the tabs

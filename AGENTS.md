@@ -1,4 +1,4 @@
-<!-- last updated: 2026-07-19 -->
+<!-- last updated: 2026-12-27 -->
 
 # AGENTS.md — Visual Swap architecture & flows
 
@@ -8,7 +8,7 @@ longer design notes in `.llm/`.
 
 ## What this mod is
 
-Visual Swap is a **client-side-only** Fabric mod for Minecraft `26.2` that
+Visual Swap is a **client-side-only** Fabric mod for Minecraft `26.4.1` that
 visualizes the *attribute-swapping* behavior (the "swap hit" bug) — the case
 where a follow-up attack lands using a stale/swapped attribute snapshot. The
 mod's job is purely cosmetic/diagnostic: surface when a swap-hit happens via an
@@ -192,9 +192,11 @@ there are two source sets, both registered as the `visual-swap` mod:
       / **clear-all** rows, a live rule count + **empty state**, an invalid-item warning on
       Done (`FlashRulesList.invalidCount()`), and vanilla `.setTooltip` hints on the preset /
       trigger / intensity / size / action controls. Destructive actions confirm through a
-      `ConfirmModal` (see the `screen.modal` package below). Uses the 26.2 extract-render
-      model — see `mc_decompiled/.knowledge/screen-and-widget-api.txt` and
-      `mc_decompiled/.knowledge/gui-layouts.txt`.
+      `ConfirmModal` (see the `screen.modal` package below). Uses the 26.4.1 extract-render
+      model (`extractWidgetRenderState(GuiGraphicsExtractor)`, mouse coords via
+      `g.mouseX()/mouseY()`, hover suppression via `g.extractWithoutMouse`) — see
+      `mc_decompiled/.knowledge/gui-26.4.1-migration.txt`,
+      `screen-and-widget-api.txt` and `gui-layouts.txt`.
     - `com.patchnote.visualswap.client.screen.overlay.*` — a reusable floating-layer
       framework for any screen (built for the config screen; intended for onboarding
       callouts later). `Overlay` (abstract, vanilla tooltip nine-slice panel, child
@@ -208,12 +210,14 @@ there are two source sets, both registered as the `visual-swap` mod:
       hover) and `ColorPickerOverlay` (opened by clicking any `ColorSwatch` while the
       preset is Custom; opaque panel + custom flat `TabButton` tabs: HSV pinwheel +
       value/alpha sliders (default, `HueSatWheel` — a `NativeImage`-baked
-      `DynamicTexture`, value applied as a grey tint at blit), HSVA `GradientSlider`s,
+      `TextureResources` texture registered through `TextureManager.registerProvider` +
+      `ExternalTextureProvider`, value applied as a grey tint at blit), HSVA `GradientSlider`s,
       and hex entry; alpha controls only for the From/To colours — rule tints are
       RGB-only. Live-applies by writing straight onto the target (the swatch's rule /
       the working `Preset`), so no rebuild is needed; HSV state is the source of truth so
       hue survives zero-saturation edits). See
-      `mc_decompiled/.knowledge/tooltips.txt` + `.knowledge/dynamic-textures.txt`.
+      `mc_decompiled/.knowledge/tooltips.txt` + `.knowledge/dynamic-textures.txt` +
+      `.knowledge/gui-26.4.1-migration.txt`.
     - `com.patchnote.visualswap.client.screen.modal.*` — modals that are their *own*
       `Screen` (vs. the in-screen overlays above). `Modal` (abstract) captures whatever
       screen was open as its **backdrop**, renders it dimmed behind a centred panel (via a
@@ -299,9 +303,9 @@ Edit a mask in the JSON and **both** the HUD glyph (read at runtime by
 ## Toolchain / versions
 
 See `CLAUDE.md` and `gradle.properties` for the authoritative list. In short:
-Minecraft `26.2`, Fabric Loader `0.19.3`, Fabric API `0.153.0+26.2`, Loom
-`1.17-SNAPSHOT`, Gradle wrapper `9.5.1`, Java `25`, **Mojang mappings only**
-(never Yarn). Decompiled sources are vendored as git submodules, initialized via the
+Minecraft `26.4.1`, Fabric Loader `0.20.1`, Fabric API `0.170.1+26.4.1`, Loom
+`1.20.2`, Gradle wrapper `9.9.4`, Java `25`, **Mojang mappings only**
+(never Yarn). Decompiled sources are local, gitignored caches fetched via the
 `mc_decompiled/` and `fabric_decompiled/` setup scripts — consult them only when
 something won't compile or an API is genuinely unclear, and cache findings under
 the `*_decompiled/.index` / `.knowledge` dirs (see `.github/copilot-instructions.md`).

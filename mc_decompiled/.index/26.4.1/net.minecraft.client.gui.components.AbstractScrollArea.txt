@@ -1,0 +1,10 @@
+net.minecraft.client.gui.components.AbstractScrollArea (client, 26.4.1, extends AbstractWidget) — scrollable widget base.
+
+Verified client_src (net/minecraft/client/gui/components/AbstractScrollArea.java):
+- public AbstractScrollArea(int x, int y, int width, int height, Component message, ScrollbarSettings scrollbarSettings)
+- protected void extractScrollbar(GuiGraphicsExtractor graphics)   // :114 — NO mouse args; reads graphics.mouseX()/mouseY()
+  // draws scroller/background via graphics.blitSprite(GuiPipeline.TEXTURED, ...) and requests cursor over scrollbar
+- public int scrollbarWidth() / protected int scrollBarX() / public int scrollBarY()
+- protected abstract int contentHeight()
+- public static ScrollbarSettings defaultSettings(int scrollRate)
+- public record ScrollbarSettings(Identifier scrollerSprite, @Nullable Identifier disabledScrollerSprite, @Nullable Identifier backgroundSprite, int scrollbarWidth, int scrollbarMinHeight, int scrollRate, boolean resizingScrollbar)

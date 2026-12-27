@@ -71,7 +71,7 @@ public final class TooltipOverlay extends Overlay
     public boolean isModal() { return false; }
 
     @Override
-    protected void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractContent(GuiGraphicsExtractor g)
     {
         int y = contentY();
         for (int i = 0; i < this.lines.size(); i++)

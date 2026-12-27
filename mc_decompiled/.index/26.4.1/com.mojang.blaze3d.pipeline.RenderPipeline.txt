@@ -1,0 +1,20 @@
+com.mojang.blaze3d.pipeline.RenderPipeline (client, 26.4.1) — raw render pipeline definition.
+
+Verified client_src (com/mojang/blaze3d/pipeline/RenderPipeline.java):
+- public static Builder builder(Snippet... snippets)     // no arguments = builder()
+- public static class Builder:
+    withLocation(String|Identifier)
+    withVertexShader(String|Identifier)
+    withFragmentShader(String|Identifier)
+    withShaderDefine(String[, int|float])
+    withBindGroupLayout(BindGroupLayout)
+    withColorTargetState(ColorTargetState)               // + (int index, ColorTargetState)
+    withVertexBinding(int bindingIndex, @Nullable VertexFormat)
+    withPrimitiveTopology(PrimitiveTopology)
+    withSnippet(Snippet)
+    public RenderPipeline build()
+- RenderPipeline.getVertexFormatBinding(int) and getPrimitiveTopology() are used by GuiRenderer
+  when batching/appending vertices for a pipeline.
+
+Note: 26.4.1 GUI elements reference GuiPipeline (wrapper), not RenderPipeline directly; a custom
+RenderPipeline is wrapped with GuiPipeline.of(() -> pipeline).

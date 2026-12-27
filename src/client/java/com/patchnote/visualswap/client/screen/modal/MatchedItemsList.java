@@ -61,7 +61,7 @@ final class MatchedItemsList extends AbstractScrollArea
     @Override
     public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick)
     {
-        if (!this.visible) return false;
+        if (!this.isVisible()) return false;
         boolean over = event.x() >= getX() && event.x() < getRight() && event.y() >= getY() && event.y() < getBottom();
         if (!over) return false;
 
@@ -84,8 +84,10 @@ final class MatchedItemsList extends AbstractScrollArea
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g)
     {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         g.enableScissor(getX(), getY(), getRight(), getBottom());
         int scroll = (int) scrollAmount();
         int first = Math.max(0, scroll / ROW_H);
@@ -93,7 +95,7 @@ final class MatchedItemsList extends AbstractScrollArea
         for (int i = first; i < last; i++) drawRow(g, i, getY() - scroll + i * ROW_H, mouseX, mouseY);
         g.disableScissor();
 
-        extractScrollbar(g, mouseX, mouseY);
+        extractScrollbar(g);
     }
 
     private void drawRow(GuiGraphicsExtractor g, int i, int rowY, int mouseX, int mouseY)

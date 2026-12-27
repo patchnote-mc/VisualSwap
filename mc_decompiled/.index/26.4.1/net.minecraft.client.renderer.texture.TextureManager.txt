@@ -1,0 +1,18 @@
+net.minecraft.client.renderer.texture.TextureManager (client, 26.4.1) — texture registry/loader.
+
+Verified client_src (net/minecraft/client/renderer/texture/TextureManager.java):
+- implements PreparableReloadListener, UncheckedAutoCloseable
+- public <ResourcesType extends TextureProvider.IntermediaryResources, HandleType extends TextureHandle>
+  void registerProvider(Identifier location, TextureProvider<ResourcesType, HandleType> provider)
+  // puts new entry; if same id existed, closes the old entry (provider.releaseTexture — a NO-OP
+  // for ExternalTextureProvider, so the caller must close old TextureResources itself)
+- public TextureHandle getTexture(Identifier location)
+  // unregistered ids load through TextureProvider2d.INSTANCE; returns TextureHandle
+- public void release(Identifier location)  // removes entry + provider release
+- public void close()                        // closes all entries + missing texture
+- public CompletableFuture<Void> reload(...) // re-runs prepareState/createTexture for entries
+  // ExternalTextureProvider keeps the same handle (no re-upload)
+
+GONE in 26.4.1: DynamicTexture, AbstractTexture, register(Identifier, AbstractTexture).
+Replacement for runtime-baked textures: TextureResources.from2dImage + ExternalTextureProvider
+(see ExternalTextureProvider.txt / TextureResources.txt).

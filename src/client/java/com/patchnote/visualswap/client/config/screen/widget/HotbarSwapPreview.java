@@ -12,9 +12,9 @@ import com.patchnote.visualswap.client.utils.ItemIcons;
 import com.patchnote.visualswap.client.utils.ItemRegex;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -104,21 +104,23 @@ public final class HotbarSwapPreview extends AbstractWidget
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g)
     {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         int bx = getX() + PAD;
         int by = getY() + PAD;
 
         // the two-slot bar, stitched from the vanilla sprite so both edges are the real border art
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SPRITE, TEX_W, TEX_H, 0, 0, bx, by, LEFT_CROP_W, BAR_H);
+        g.blitSprite(GuiPipeline.TEXTURED, HOTBAR_SPRITE, TEX_W, TEX_H, 0, 0, bx, by, LEFT_CROP_W, BAR_H);
         g.blitSprite(
-                RenderPipelines.GUI_TEXTURED, HOTBAR_SPRITE, TEX_W, TEX_H, RIGHT_EDGE_U, 0,
+                GuiPipeline.TEXTURED, HOTBAR_SPRITE, TEX_W, TEX_H, RIGHT_EDGE_U, 0,
                 bx + LEFT_CROP_W, by, RIGHT_EDGE_W, BAR_H
         );
 
         // the swapped-to slot is the selected one
         g.blitSprite(
-                RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_SPRITE, bx - 1 + SLOT_STRIDE, by - 1,
+                GuiPipeline.TEXTURED, HOTBAR_SELECTION_SPRITE, bx - 1 + SLOT_STRIDE, by - 1,
                 SEL_SIZE_W, SEL_SIZE_H
         );
 
@@ -128,8 +130,8 @@ public final class HotbarSwapPreview extends AbstractWidget
         int itemY = by + ITEM_INSET;
         drawGrassBackground(g, fromX, itemY);
         drawGrassBackground(g, toX, itemY);
-        g.fill(RenderPipelines.GUI, fromX, itemY, fromX + ITEM_SIZE, itemY + ITEM_SIZE, this.fromColor.getAsInt());
-        g.fill(RenderPipelines.GUI, toX, itemY, toX + ITEM_SIZE, itemY + ITEM_SIZE, this.toColor.getAsInt());
+        g.fill(GuiPipeline.DEFAULT, fromX, itemY, fromX + ITEM_SIZE, itemY + ITEM_SIZE, this.fromColor.getAsInt());
+        g.fill(GuiPipeline.DEFAULT, toX, itemY, toX + ITEM_SIZE, itemY + ITEM_SIZE, this.toColor.getAsInt());
 
         if (!this.fromItem.isEmpty()) g.item(this.fromItem, fromX, itemY);
 
@@ -150,7 +152,7 @@ public final class HotbarSwapPreview extends AbstractWidget
         int cropSize = GRASS_TEXTURE_SIZE / BACKGROUND_ZOOM;
         int cropOffset = (GRASS_TEXTURE_SIZE - cropSize) / 2;
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 GRASS_BACKGROUND,
                 x,
                 y,

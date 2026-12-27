@@ -56,7 +56,7 @@ public final class ColorSwatch extends AbstractWidget
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(GuiGraphicsExtractor g)
     {
         int x = getX();
         int y = getY();

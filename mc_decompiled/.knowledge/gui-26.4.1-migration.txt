@@ -1,0 +1,101 @@
+MC 26.4.1 GUI / extract-render migration notes (deltas vs 26.2) —
+verified 2026-12-27 against mc_decompiled/sources/26.4.1/client_src.
+The 26.2 notes (screen-and-widget-api.txt, dynamic-textures.txt, tooltips.txt,
+gui-layouts.txt) stay as historical references; use this file for 26.4.1.
+
+GUI PIPELINES
+- net.minecraft.client.gui.GuiPipeline replaced the GUI RenderPipeline constants:
+  GuiPipeline.DEFAULT / INVERT / TEXT_HIGHLIGHT / TEXTURED /
+  TEXTURED_PREMULTIPLIED_ALPHA / OPAQUE_TEXTURED_BACKGROUND / NAUSEA_OVERLAY /
+  VIGNETTE / CROSSHAIR / MOJANG_LOGO / TEXT / TEXT_GRAYSCALE / END_PORTAL.
+  (GuiPipeline.java)
+- GuiPipeline.of(Supplier<RenderPipeline>) = lazy custom pipeline; pipeline()
+  memoizes the supplier; getSortKey() = nextSortKey++ assigned at GuiPipeline
+  class init (GuiRenderer sorts elements via GuiPipeline::getSortKey).
+- Raw RenderPipeline is com.mojang.blaze3d.pipeline.RenderPipeline; builder:
+  RenderPipeline.builder() (varargs Snippet) + withLocation / withVertexShader /
+  withFragmentShader / withBindGroupLayout / withColorTargetState /
+  withVertexBinding(index, VertexFormat) / withPrimitiveTopology / build.
+- RenderPipelines moved from net.minecraft.client.renderer.RenderPipelines to
+  net.minecraft.client.renderer.pipeline.RenderPipelines. The 26.2 constants
+  GUI / GUI_TEXTURED / GUI_INVERT are gone; RenderPipelines.gui(GuiParameters)
+  builds variant pipelines (GuiRenderPipelineVariant in
+  net.minecraft.client.renderer.pipeline.variant).
+  Textured GUI layout order: BindGroupLayouts.GLOBALS, PROJECTION,
+  DYNAMIC_TRANSFORMS, SAMPLER0; POSITION_TEX_COLOR; shaders
+  core/position_tex_color.{v,f}sh (include dynamictransforms.glsl +
+  projection.glsl; uniforms DynamicTransforms{ModelViewMat,TextureMat,
+  ColorModulator,ModelOffset}, Projection{ProjMat}). Non-textured uses core/gui
+  + POSITION_COLOR. ColorTargetState = variant.colorTargetState().
+- RenderPipelines.dynamicPipelinesToPrecompile precompiles all vanilla
+  GuiRenderPipelineVariant pipelines only. A custom GuiPipeline compiles lazily
+  via PipelineCache.get (pipelineBuilder.compilePipeline(...).finishCompile())
+  through RenderSystem.getCompiledPipeline (current cache, then fallback cache).
+  GuiRenderer uses RenderPassLayouts.COLOR_ONLY and calls
+  RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()) in
+  executeDraw. Custom pipeline fields must match the textured GUI layout above.
+  This mod: ItemFlashPipeline.WHITE_SILHOUETTE = GuiPipeline.of(() ->
+  WHITE_SILHOUETTE_PIPELINE); shaders visual-swap:core/white_silhouette
+  .vsh/.fsh (direct files, no JSON manifest), TRANSLUCENT, POSITION_TEX_COLOR,
+  QUADS.
+
+EXTRACT-RENDER SIGNATURES
+- GuiGraphicsExtractor carries mouse/frame state: mouseX()/mouseY() (return -1
+  while suppressed), deltaTracker(), partialTicks(), nextStratum(),
+  requestCursor(CursorType). extractWithoutMouse(Runnable) suppresses mouse
+  coords for the runnable (used to render a screen backdrop under a modal).
+- Draw APIs take GuiPipeline: fill(x0,y0,x1,y1,col) uses DEFAULT;
+  fill(GuiPipeline,...); fill(GuiPipeline,TextureSetup,...); blit(GuiPipeline,
+  Identifier/GpuTextureView..., ...); blitSprite(GuiPipeline,...). The raw-UV
+  blit(Identifier, x0,y0,x1,y1,u0,u1,v0,v1) stays.
+- Screen: public void extractRenderState(GuiGraphicsExtractor) (NO mouseX,
+  mouseY, partialTick args). extractRenderStateWithTooltipAndSubtitles does
+  nextStratum -> extractBackground -> nextStratum -> extractRenderState ->
+  extractDeferredElements. HEADER_SEPARATOR/FOOTER_SEPARATOR are public;
+  INWORLD_HEADER_SEPARATOR/INWORLD_FOOTER_SEPARATOR are private
+  (textures/gui/inworld_{header,footer}_separator.png) — re-declare if needed.
+- AbstractWidget: public final extractRenderState(GuiGraphicsExtractor) returns
+  early if !isVisible(); computes isHovered from
+  g.containsPointInScissor(g.mouseX(), g.mouseY()) &&
+  Minecraft.getInstance().getLastInputType().isMouse() &&
+  areCoordinatesInRectangle(...); calls onStopHovering on exit, then abstract
+  protected extractWidgetRenderState(GuiGraphicsExtractor), then
+  extractTooltipForNextRenderPass(g). Subclasses override
+  extractWidgetRenderState(GuiGraphicsExtractor) (NO mouse/partialTick args).
+  visible is protected: use setVisible(boolean)/isVisible(); isActive() =
+  isVisible() && active. Tooltips are driven by setTooltip(Tooltip) +
+  setTooltipDelay(Duration).
+- AbstractScrollArea: protected extractScrollbar(GuiGraphicsExtractor) (NO
+  mouse args; reads graphics.mouseX()/mouseY() for cursor/scroller hover).
+- AbstractContainerWidget/child widgets: call child.extractRenderState(g).
+- Hud: private extractSlot(GuiGraphicsExtractor graphics, int x, int y,
+  Player player, ItemStack itemStack, int seed) — mixin target descriptor
+  changed from 26.2 (no DeltaTracker); see .index/26.4.1/net.minecraft.client.gui.Hud.txt.
+- Mth.clamp(float,float,float) removed; use Math.clamp (e.g. in SwapParticle).
+- HudElement (Fabric 0.170.1+26.4.1) extractRenderState(GuiGraphicsExtractor)
+  only; inherits default update(DeltaTracker) from Updatable. See fabric
+  knowledge/hud-rendering-api.txt.
+
+DYNAMIC TEXTURES (DynamicTexture removed)
+- net.minecraft.client.renderer.texture.DynamicTexture, AbstractTexture and
+  TextureManager.register(Identifier, AbstractTexture) are GONE.
+- TextureResources is the GPU texture handle record (implements TextureHandle):
+  texture()/textureView()/sampler(). from2dImage(Supplier<String> label,
+  NativeImage image) creates an RGBA8_UNORM texture/view, uploads immediately
+  via image.writeToGpuTexture(device.createCommandEncoder(), texture), and uses
+  sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST).
+  The caller may close the NativeImage right after (vanilla wraps it; e.g.
+  FaviconTexture, SkinTextureDownloader). close() closes texture + textureView.
+- Register with TextureManager.registerProvider(Identifier, new
+  ExternalTextureProvider(resources)). ExternalTextureProvider.prepareState/
+  missingState wrap the handle; createTexture returns the same handle;
+  releaseTexture is a NO-OP and ExternalTexture.close() is a no-op.
+  => the caller owns the TextureResources lifetime: close old resources
+  manually when replacing/clearing (vanilla FaviconTexture.clear,
+  SkinTextureDownloader, MapTextureManager.close do this). registerProvider
+  replacing an id closes the old entry through provider.releaseTexture (no-op
+  for external providers), so close the old resources yourself first.
+- TextureManager.getTexture(Identifier) returns TextureHandle (unregistered ids
+  load via TextureProvider2d.INSTANCE); release(Identifier) removes/releases;
+  reload re-prepares via the provider (external provider keeps the same handle,
+  no re-upload).

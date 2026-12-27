@@ -3,7 +3,6 @@ package com.patchnote.visualswap.client.particles;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
 /// The in-world swap-hit GLYPH particle
@@ -38,7 +37,7 @@ public class SwapParticle extends SingleQuadParticle
         super.tick();
         float t = (float) this.age / (float) this.lifetime;
         float fadeStart = 1.0f - FADE_FRACTION;
-        this.alpha = t <= fadeStart ? 1.0f : Mth.clamp(1.0f - (t - fadeStart) / FADE_FRACTION, 0.0f, 1.0f);
+        this.alpha = t <= fadeStart ? 1.0f : Math.clamp(1.0f - (t - fadeStart) / FADE_FRACTION, 0.0f, 1.0f);
     }
 
     @Override

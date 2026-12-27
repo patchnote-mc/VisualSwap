@@ -52,7 +52,7 @@ public abstract class Overlay extends AbstractContainerWidget
     }
 
     /// Free-form drawing under the child widgets (labels, swatches, custom tracks).
-    protected void extractContent(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) { }
+    protected void extractContent(GuiGraphicsExtractor g) { }
 
     /// The panel chrome behind the content — the vanilla tooltip nine-slice by default; override for a solid panel.
     protected void extractBackground(GuiGraphicsExtractor g)
@@ -112,13 +112,13 @@ public abstract class Overlay extends AbstractContainerWidget
     protected int contentHeight() { return getHeight(); }  // == height: overlays never self-scroll
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g)
     {
         extractBackground(g);
-        extractContent(g, mouseX, mouseY, a);
+        extractContent(g);
         for (GuiEventListener child : this.children)
         {
-            if (child instanceof AbstractWidget w) w.extractRenderState(g, mouseX, mouseY, a);
+            if (child instanceof AbstractWidget w) w.extractRenderState(g);
         }
     }
 

@@ -1,0 +1,12 @@
+net.minecraft.client.renderer.pipeline.variant.GuiRenderPipelineVariant (client, 26.4.1) — GUI pipeline variants.
+
+Verified client_src (net/minecraft/client/renderer/pipeline/variant/GuiRenderPipelineVariant.java):
+- public record GuiRenderPipelineVariant(String name, boolean isTextured, ColorTargetState colorTargetState)
+  implements RenderPipelineVariant
+- constants: DEFAULT (non-textured, TRANSLUCENT), INVERT (non-textured, INVERT),
+  TEXT_HIGHLIGHT (non-textured, ADDITIVE), TEXTURED (isTextured, TRANSLUCENT),
+  TEXTURED_PREMULTIPLIED_ALPHA, OPAQUE_TEXTURED_BACKGROUND (isTextured, no blend),
+  NAUSEA_OVERLAY, VIGNETTE, CROSSHAIR, MOJANG_LOGO.
+- public static List<GuiRenderPipelineVariant> values()
+- supportsOit() -> false
+Used by GuiPipeline constants + RenderPipelines.gui(GuiParameters).

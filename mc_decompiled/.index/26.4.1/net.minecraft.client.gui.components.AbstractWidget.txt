@@ -1,0 +1,21 @@
+net.minecraft.client.gui.components.AbstractWidget (client, 26.4.1) — widget base; extract model.
+
+Verified client_src (net/minecraft/client/gui/components/AbstractWidget.java):
+- public final void extractRenderState(GuiGraphicsExtractor graphics)        // :71
+  // returns immediately if !isVisible(); computes isHovered from
+  // graphics.containsPointInScissor(graphics.mouseX(), graphics.mouseY())
+  // && Minecraft.getInstance().getLastInputType().isMouse()
+  // && areCoordinatesInRectangle(graphics.mouseX(), graphics.mouseY());
+  // calls onStopHovering() on hover exit, then extractWidgetRenderState(graphics),
+  // then extractTooltipForNextRenderPass(graphics) (tooltip auto-drawn by Screen).
+- protected abstract void extractWidgetRenderState(GuiGraphicsExtractor graphics)  // :110 — NO mouseX/mouseY/partialTick args
+- protected abstract void updateWidgetNarration(NarrationElementOutput output)
+- protected boolean visible = true; public boolean isVisible() / public void setVisible(boolean)  // visible is protected now
+- public boolean isActive()  // isVisible() && active
+- public boolean isHovered() // set by extractRenderState
+- public void setTooltip(@Nullable Tooltip) / public void setTooltipDelay(Duration)
+- public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)  // gates on isActive + isValidClickButton + isMouseOver; plays sound
+- public boolean mouseReleased(...), protected void onDrag(MouseButtonEvent, double dx, double dy), onClick(MouseButtonEvent, boolean), onRelease(MouseButtonEvent)
+- public boolean isMouseOver(double mouseX, double mouseY)                   // :180
+- getX/getY/getWidth/getHeight/getRight/getBottom, setX/setY/setWidth/setHeight/setSize, setFocused(), setTooltip etc.
+- handleCursor(GuiGraphicsExtractor): if hovered -> requestCursor(POINTING_HAND active / NOT_ALLOWED inactive).

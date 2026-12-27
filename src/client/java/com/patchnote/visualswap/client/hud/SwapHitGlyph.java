@@ -3,9 +3,8 @@ package com.patchnote.visualswap.client.hud;
 import com.patchnote.visualswap.client.config.ModConfig;
 import com.patchnote.visualswap.client.particles.SwapHitMasks;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import org.jspecify.annotations.NonNull;
 
 public final class SwapHitGlyph implements HudElement
@@ -47,7 +46,7 @@ public final class SwapHitGlyph implements HudElement
     /* OVERRIDES */
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, @NonNull DeltaTracker deltaTracker)
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics)
     {
         if (!this.visible || !ModConfig.get().hudActive()) { return; }
 
@@ -81,7 +80,7 @@ public final class SwapHitGlyph implements HudElement
                 int x = left + col * SCALE;
                 int y = top + row * SCALE;
                 graphics.fill(
-                        vanilla && !this.failed ? RenderPipelines.GUI_INVERT : RenderPipelines.GUI,
+                        vanilla && !this.failed ? GuiPipeline.INVERT : GuiPipeline.DEFAULT,
                         x,
                         y,
                         x + SCALE,
@@ -107,7 +106,7 @@ public final class SwapHitGlyph implements HudElement
                 int leftX = startXLeft - i * step;
 
                 graphics.fill(
-                        vanilla ? RenderPipelines.GUI_INVERT : RenderPipelines.GUI,
+                        vanilla ? GuiPipeline.INVERT : GuiPipeline.DEFAULT,
                         rightX,
                         top,
                         rightX + markWidth,
@@ -115,7 +114,7 @@ public final class SwapHitGlyph implements HudElement
                         color
                 );
                 graphics.fill(
-                        vanilla ? RenderPipelines.GUI_INVERT : RenderPipelines.GUI,
+                        vanilla ? GuiPipeline.INVERT : GuiPipeline.DEFAULT,
                         leftX,
                         top,
                         leftX + markWidth,

@@ -1,0 +1,15 @@
+net.minecraft.client.renderer.texture.TextureResources (client, 26.4.1) — GPU texture handle record.
+
+Verified client_src (net/minecraft/client/renderer/texture/TextureResources.java):
+- public record TextureResources(GpuTexture texture, GpuTextureView textureView, GpuSampler sampler,
+    IntUnaryOperator dumpModifier) implements TextureHandle
+- public TextureResources(GpuTexture texture, GpuTextureView textureView, GpuSampler sampler)  // identity dumpModifier
+- public static TextureResources from2dImage(Supplier<String> label, NativeImage image)
+  // sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)
+- public static TextureResources from2dImage(Supplier<String> label, NativeImage image, GpuSampler sampler)
+  // creates RGBA8_UNORM texture + view on RenderSystem.getDevice(),
+  // uploads immediately: image.writeToGpuTexture(device.createCommandEncoder(), texture)
+- public void close()  // closes texture + textureView (does NOT close the NativeImage)
+
+Vanilla wraps NativeImage in try-with-resources and closes it right after from2dImage +
+registerProvider (FaviconTexture.upload, SkinTextureDownloader.registerTextureInManager).

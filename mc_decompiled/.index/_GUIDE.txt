@@ -1,21 +1,21 @@
 mc_decompiled/.index/ — class index for the decompiled Minecraft sources.
 Plain text only, not markdown.
 
-Source of truth being indexed (active version = 26.2):
-  mc_decompiled/sources/26.2/common_src/  and  mc_decompiled/sources/26.2/client_src/
-  (CFR-decompiled MC 26.2; gitignored, regen via mc_decompiled/setup.sh 26.2)
+Source of truth being indexed (active version = 26.4.1):
+  mc_decompiled/sources/26.4.1/client_src/  (and common_src/ when generated)
+  (CFR-decompiled MC 26.4.1; gitignored, regen via mc_decompiled/setup.sh)
 
-The 26.2-pre-2/ index dir is kept as a HISTORICAL reference (notes verified
-against the pre-release). Index notes for the 26.2 release start fresh under
-26.2/ as they are re-verified — don't assume a pre-2 note still holds.
+The 26.2/ index dir is kept as a HISTORICAL reference (notes verified against
+MC 26.2). Index notes for the active version start fresh under 26.4.1/ as they
+are re-verified — don't assume an older note still holds.
 
 Convention
 ----------
 One flat file per inspected class, named by the fully-qualified class name:
   .index/{version}/{fully.qualified.ClassName}.txt
-  version = 26.2
-  e.g. net.minecraft.client.MinecraftClient
-    -> .index/26.2/net.minecraft.client.MinecraftClient.txt
+  version = 26.4.1
+  e.g. net.minecraft.client.Minecraft
+    -> .index/26.4.1/net.minecraft.client.Minecraft.txt
 No package subdirectories under the version segment.
 
 What to record (only after verifying in source)
@@ -26,7 +26,7 @@ What to record (only after verifying in source)
 - A one-line behavior note only when non-obvious.
 
 NO date stamp is required on these decompiled entries — they track an immutable
-pinned version (26.2), so they don't go stale the way this repo's own code
+pinned version (26.4.1), so they don't go stale the way this repo's own code
 does. (Only the repo's own .index/ entries carry an `Updated: YYYY-MM-DD` line.)
 If you want to note when you checked, a `Verified against {common,client}_src on
 YYYY-MM-DD` line is fine but optional.

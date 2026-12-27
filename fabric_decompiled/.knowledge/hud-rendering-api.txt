@@ -1,15 +1,18 @@
-Fabric HUD rendering API (fabric-api 0.150.1+26.2, module fabric-rendering-v1)
-Verified in fabric_decompiled/src/fabric-rendering-v1 on 2026-06-03.
+Fabric HUD rendering API (fabric-api 0.170.1+26.4.1, module fabric-rendering-v1)
+Updated 2026-12-27 for 0.170.1+26.4.1; original notes verified on 0.150.1+26.2.
 
 Prefer this over mixing into net.minecraft.client.gui.Hud for custom HUD overlays.
 
 package net.fabricmc.fabric.api.client.rendering.v1.hud
 
-interface HudElement {
-  void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+interface HudElement extends net.minecraft.client.gui.components.Updatable {
+  // 0.170.1+26.4.1: the DeltaTracker parameter is GONE.
+  void extractRenderState(GuiGraphicsExtractor graphics);
+  // inherited from Updatable, default no-op; called once per frame even when hidden
+  default void update(DeltaTracker deltaTracker) {}
 }
 
-interface HudElementRegistry (static methods):
+interface HudElementRegistry (static methods, unchanged signatures in 0.170.1):
   addFirst(Identifier id, HudElement)            - very front
   addLast(Identifier id, HudElement)             - very end (no vanilla render condition)
   attachElementBefore(Identifier before, Identifier id, HudElement)
@@ -22,9 +25,10 @@ VanillaHudElements: Identifier constants for anchoring. Notable:
   hotbar (items + selection box) -> good for overlays that must not be redrawn over.
   Others: MISC_OVERLAYS, CROSSHAIR, EXPERIENCE_LEVEL, BOSS_BAR, CHAT, SUBTITLES, ...
 
-Usage in this repo: AttributeSwapFixesClient.onInitializeClient ->
+Usage in this repo: VisualSwapClient (client entrypoint) calls HUDHandler.register() ->
   HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR,
-     Identifier "attribute-swap-fixes:grace_window", new GraceHudElement()).
-The element gets the same GuiGraphicsExtractor + DeltaTracker a Hud mixin would; read the
-player via Minecraft.getInstance().player. Sprite tinting: blitSprite(RenderPipelines
-.GUI_TEXTURED, Identifier, x,y,w,h, int argbColor); plain fill via graphics.fill(...).
+      visual-swap:swap_hit_glyph, HUDHandler.GLYPH (SwapHitGlyph)).
+The element receives a GuiGraphicsExtractor only; read the player via
+Minecraft.getInstance().player, mouse via graphics.mouseX()/mouseY(). Sprite
+tinting: blitSprite(GuiPipeline.TEXTURED, Identifier, x,y,w,h, int argbColor);
+plain fill via graphics.fill(...).

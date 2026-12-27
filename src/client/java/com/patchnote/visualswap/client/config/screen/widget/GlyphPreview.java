@@ -7,10 +7,10 @@ import com.patchnote.visualswap.client.screen.overlay.OverlayManager;
 import com.patchnote.visualswap.client.screen.overlay.TooltipOverlay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -67,8 +67,10 @@ public final class GlyphPreview extends AbstractWidget
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics)
     {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         int x = getX();
         for (Entry entry : ENTRIES)
         {
@@ -100,7 +102,7 @@ public final class GlyphPreview extends AbstractWidget
         boolean isSelected = this.preset.get().isCustom() && this.selected.test(mask.name());
         int inset = isSelected ? 1 : 0;
         graphics.fill(
-                RenderPipelines.GUI,
+                GuiPipeline.DEFAULT,
                 x - 1,
                 y - 1,
                 x + entry.width() + 1,
@@ -122,7 +124,7 @@ public final class GlyphPreview extends AbstractWidget
         int cropX = (textureSize - cropWidth) / 2;
         int cropY = (textureSize - cropHeight) / 2;
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 background,
                 x + inset,
                 y + inset,
@@ -154,7 +156,7 @@ public final class GlyphPreview extends AbstractWidget
                 int pixelX = left + col * GLYPH_SCALE;
                 int pixelY = top + row * GLYPH_SCALE;
                 graphics.fill(
-                        invert ? RenderPipelines.GUI_INVERT : RenderPipelines.GUI,
+                        invert ? GuiPipeline.INVERT : GuiPipeline.DEFAULT,
                         pixelX,
                         pixelY,
                         pixelX + GLYPH_SCALE,
@@ -177,7 +179,7 @@ public final class GlyphPreview extends AbstractWidget
             int right = rightStart + i * 2 * GLYPH_SCALE;
             int leftBar = leftStart - i * 2 * GLYPH_SCALE;
             graphics.fill(
-                    type.isVanilla() ? RenderPipelines.GUI_INVERT : RenderPipelines.GUI,
+                    type.isVanilla() ? GuiPipeline.INVERT : GuiPipeline.DEFAULT,
                     right,
                     top,
                     right + GLYPH_SCALE,
@@ -185,7 +187,7 @@ public final class GlyphPreview extends AbstractWidget
                     color
             );
             graphics.fill(
-                    type.isVanilla() ? RenderPipelines.GUI_INVERT : RenderPipelines.GUI,
+                    type.isVanilla() ? GuiPipeline.INVERT : GuiPipeline.DEFAULT,
                     leftBar,
                     top,
                     leftBar + GLYPH_SCALE,

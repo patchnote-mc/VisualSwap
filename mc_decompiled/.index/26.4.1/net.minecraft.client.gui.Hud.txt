@@ -1,0 +1,9 @@
+net.minecraft.client.gui.Hud (client, 26.4.1) — in-game HUD extraction.
+
+Verified client_src (net/minecraft/client/gui/Hud.java):
+- private void extractSlot(GuiGraphicsExtractor graphics, int x, int y, Player player,
+                           ItemStack itemStack, int seed)        // line 977
+  Called for hotbar slots and offhand (call sites lines 549, 554, 556).
+  Mixin target descriptor:
+  (Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V
+  (26.2 had an extra DeltaTracker argument — 26.4.1 dropped it.)

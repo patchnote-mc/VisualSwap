@@ -3,7 +3,7 @@ Plain text only, not markdown.
 
 Use this (instead of .index/) for findings NOT tied to a single class:
 rendering pipeline, codecs/serialization, registry/datagen flows, mixin
-injection patterns, version 26.2 quirks, etc.
+injection patterns, version 26.4.1 quirks, etc.
 
 Convention
 ----------
@@ -14,9 +14,11 @@ One topic per file:  .knowledge/{topic}.txt
 
 Rules
 -----
-- Add a line only after verifying it in mc_decompiled/sources/26.2/common_src|client_src/.
-  (Existing notes stamped "26.2-pre-2" were verified against the pre-release; re-verify
-  against 26.2 before relying on them.)
+- Add a line only after verifying it in mc_decompiled/sources/26.4.1/client_src/
+  (or common_src/).
+- Existing notes tagged "26.2" were verified against MC 26.2 and are kept as
+  historical references; for 26.4.1 API changes start with
+  .knowledge/gui-26.4.1-migration.txt.
 - Terse, plain text. One topic per file.
 - Mojang mappings only; never Yarn; don't mix namespaces.
 - Note the verifying class/method so the fact can be re-checked later.

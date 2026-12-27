@@ -3,7 +3,7 @@ Plain text only, not markdown.
 
 Use this (instead of .index/) for findings NOT tied to a single class:
 event/callback patterns, entrypoint wiring, datagen providers flow, registry
-helpers, lookup API, version 0.153.0+26.2 quirks, etc.
+helpers, lookup API, version 0.170.1+26.4.1 quirks, etc.
 
 Convention
 ----------
@@ -14,6 +14,8 @@ One topic per file:  .knowledge/{topic}.txt
 
 Rules
 -----
-- Add a line only after verifying it in fabric_decompiled/src/.
+- Add a line only after verifying it in fabric_decompiled/sources/0.170.1+26.4.1/.
+- Existing notes verified against older versions are historical; re-verify
+  against the active version before relying on them.
 - Terse, plain text. One topic per file.
 - Note the verifying class/module so the fact can be re-checked later.

@@ -37,7 +37,7 @@ public final class IconButton extends AbstractWidget
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor g)
     {
         boolean hovered = this.active && isHovered();
         if (hovered) g.fill(getX(), getY(), getX() + this.width, getY() + this.height, HOVER_BG);

@@ -1,0 +1,18 @@
+net.minecraft.client.gui.GuiPipeline (client, 26.4.1) — lazy GUI RenderPipeline wrapper + render sort key.
+
+Verified client_src (net/minecraft/client/gui/GuiPipeline.java):
+- public final class GuiPipeline; private GuiPipeline(Supplier<RenderPipeline>).
+- static constants: DEFAULT, INVERT, TEXT_HIGHLIGHT, TEXTURED, TEXTURED_PREMULTIPLIED_ALPHA,
+  OPAQUE_TEXTURED_BACKGROUND, NAUSEA_OVERLAY, VIGNETTE, CROSSHAIR, MOJANG_LOGO, TEXT,
+  TEXT_GRAYSCALE, END_PORTAL.
+- public static GuiPipeline of(GuiRenderPipelineVariant variant)
+  // -> new GuiPipeline(() -> RenderPipelines.gui(new RenderPipelines.GuiParameters(variant)))
+- public static GuiPipeline of(Supplier<RenderPipeline> pipelineSupplier)
+  // lazy custom pipeline; supplier runs on first pipeline() call
+- public RenderPipeline pipeline()  // memoizes supplier.get()
+- public int getSortKey()           // sortKey = nextSortKey++ assigned at class init;
+                                     // DEBUG_SHUFFLE_UI_RENDERING_ORDER -> hashCode() * (sortKeySeed + 1)
+- public static void updateSortKeySeed()
+
+Used by: GuiGraphicsExtractor draw APIs, GuiElementRenderState / BlitRenderState pipeline field,
+GuiRenderer sorting (Comparator.comparing(GuiPipeline::getSortKey)) and draw.

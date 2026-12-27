@@ -31,23 +31,18 @@ public abstract class Modal extends Screen
     public final void close() { Minecraft.getInstance().setScreenAndShow(this.background); }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    public void extractRenderState(@NonNull GuiGraphicsExtractor g)
     {
         if (this.background != null)
         {
             g.nextStratum();
-            this.background.extractRenderState(
-                    g,
-                    -1,
-                    -1,
-                    a
-            );   // backdrop, rendered with an off-screen mouse (no hover)
+            g.extractWithoutMouse(() -> this.background.extractRenderState(g));   // backdrop, no hover
         }
         g.nextStratum();
         g.fill(0, 0, this.width, this.height, SCRIM);
         extractPanel(g);
         g.nextStratum();
-        super.extractRenderState(g, mouseX, mouseY, a);   // this modal's own widgets, on top
+        super.extractRenderState(g);   // this modal's own widgets, on top
     }
 
     /// Draw the modal's panel chrome (background + text) above the scrim and beneath the widgets.

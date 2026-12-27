@@ -1,14 +1,15 @@
 package com.patchnote.visualswap.client.hud.click;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.patchnote.visualswap.VisualSwap;
 import com.patchnote.visualswap.client.utils.HotbarGeometry;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.GuiItemAtlas;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.BindGroupLayouts;
@@ -24,7 +25,7 @@ public final class ItemFlashPipeline
             "core/white_silhouette"
     );
 
-    public static final RenderPipeline WHITE_SILHOUETTE = //
+    private static final RenderPipeline WHITE_SILHOUETTE_PIPELINE = //
             RenderPipeline.builder() //
                           .withLocation(Identifier.fromNamespaceAndPath(VisualSwap.MOD_ID, "pipeline/white_silhouette"))
                           .withVertexShader(SHADER)
@@ -37,6 +38,8 @@ public final class ItemFlashPipeline
                           .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                           .withPrimitiveTopology(PrimitiveTopology.QUADS)
                           .build();
+
+    public static final GuiPipeline WHITE_SILHOUETTE = GuiPipeline.of(() -> WHITE_SILHOUETTE_PIPELINE);
 
     private ItemFlashPipeline() { }
 
