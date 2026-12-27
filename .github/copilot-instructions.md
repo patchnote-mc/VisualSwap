@@ -1,7 +1,7 @@
-<!-- last updated: 2026-07-01 -->
+<!-- last updated: 2026-12-27 -->
 
-* **Minecraft Version:** 26.2
-* **Mod Loader:** Fabric (Loader `0.19.3`, API `0.153.0+26.2`, Loom `1.17-SNAPSHOT`)
+* **Minecraft Version:** 26.4.1
+* **Mod Loader:** Fabric (Loader `0.20.1`, API `0.170.1+26.4.1`, Loom `1.20.2`)
 * **Mappings:** Mojang mappings (never Yarn)
 * **Java:** 25
 
@@ -26,18 +26,14 @@ guessing is clearly unsafe.
 Full decompiled sources are provided locally and remain the authoritative source
 of truth **when you do consult them**:
 
-* `mc_decompiled/sources/26.2/common_src/` and
-  `mc_decompiled/sources/26.2/client_src/` → Decompiled Minecraft
-  26.2 source (Mojang mappings), pre-decompiled with CFR and committed
-  alongside `common.jar` / `client.jar`.
-  NOTE: `mc_decompiled/sources/26.2/` is now a **git submodule** (see
-  `.gitmodules`, remote `patchnote-mc/mc_decompiled`) tracking branch `26.2`.
-  Initialize/update it via `mc_decompiled/setup.sh` (or `git submodule update
-  --init --recursive --depth 1`). They are NOT produced by `./gradlew genSources`.
-* `fabric_decompiled/src/` → Fabric API + Fabric Loader source. This is a **git
-  submodule** of <https://github.com/FabricMC/fabric-api.git>, pinned to tag
-  `0.153.0+26.2`. Initialize/update it via `fabric_decompiled/setup.sh`
-  (or `git submodule update --init --recursive --depth 1`).
+* `mc_decompiled/sources/26.4.1/client_src/` → Decompiled Minecraft 26.4.1
+  source (Mojang mappings), pre-decompiled with CFR. These sources are a local,
+  gitignored cache — fetch them via `mc_decompiled/setup.sh` (or copy the
+  Loom-mapped source jars with `mc_decompiled/setup.sh --gradle-cache`). They
+  are NOT produced by `./gradlew genSources`.
+* `fabric_decompiled/sources/0.170.1+26.4.1/` → Fabric API source, a local,
+  gitignored clone of <https://github.com/FabricMC/fabric-api.git> pinned to tag
+  `0.170.1+26.4.1`. Fetch/update it via `fabric_decompiled/setup.sh`.
 
 ## Index & Knowledge Caches (record as you go)
 
@@ -47,7 +43,7 @@ the same research never has to be repeated. Persisted in plain text files:
 * **Class index:** `*_decompiled/.index/{version}/{fully.qualified.ClassName}.txt`
     - One flat file per inspected class, named by its fully-qualified class name
       (no package subdirectories under the version segment).
-    - `{version}` is `26.2` for Minecraft, `0.153.0+26.2` for Fabric.
+    - `{version}` is `26.4.1` for Minecraft, `0.170.1+26.4.1` for Fabric.
     - Record only verified facts: FQ class name, the exact Mojang method/field
       signatures you used, and a one-line behavior note when non-obvious.
 * **Cross-cutting knowledge:** `*_decompiled/.knowledge/{topic}.txt`

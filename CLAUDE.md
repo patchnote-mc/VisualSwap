@@ -1,4 +1,4 @@
-<!-- last updated: 2026-07-01 -- tracks the codebase; refresh (and bump the date) when the workflow/doc layout below changes. -->
+<!-- last updated: 2026-12-27 -- tracks the codebase; refresh (and bump the date) when the workflow/doc layout below changes. -->
 
 # CLAUDE.md — instructions for Claude Code
 
@@ -12,13 +12,11 @@ to them and states the essentials):
 
 ## Stack (see `AGENTS.md` for detail)
 
-- Minecraft `26.2`, Fabric (Loader `0.19.3`, API `0.153.0+26.2`, Loom `1.17-SNAPSHOT`), Mojang mappings (never Yarn),
-  Java 25. (Gradle wrapper `9.5.1` — loom 1.17 needs Gradle ≥9.5.)
-- Decompiled sources vendored as git submodules:
-    - `mc_decompiled/sources/26.2/common_src/` + `mc_decompiled/sources/26.2/client_src/` (git submodule at
-      `mc_decompiled/sources/26.2` tracking branch `26.2`, init via `mc_decompiled/setup.sh` — pre-decompiled, NOT
-      `genSources`).
-    - `fabric_decompiled/src/` (git submodule of fabric-api @ tag `0.153.0+26.2`, init via
+- Minecraft `26.4.1`, Fabric (Loader `0.20.1`, API `0.170.1+26.4.1`, Loom `1.20.2`), Mojang mappings (never Yarn),
+  Java 25. (Gradle wrapper `9.9.4` — Loom 1.20.2 needs Gradle ≥9.9.0.)
+- Decompiled sources available as local, gitignored caches (pre-decompiled, NOT `genSources`):
+    - `mc_decompiled/sources/26.4.1/client_src/` (CFR-decompiled MC 26.4.1, via `mc_decompiled/setup.sh`).
+    - `fabric_decompiled/sources/0.170.1+26.4.1/` (fabric-api @ tag `0.170.1+26.4.1`, via
       `fabric_decompiled/setup.sh`).
 
 ## How to work here (essentials)
@@ -33,7 +31,7 @@ to them and states the essentials):
 4. **Cache as you go:** when you DO consult sources, record just-enough verified
    facts (plain text, terse) so the research isn't repeated:
     - MC/Fabric: `*_decompiled/.index/{version}/{fully.qualified.ClassName}.txt`
-      (flat, no package dirs; version `26.2` for MC, `0.153.0+26.2` for
+      (flat, no package dirs; version `26.4.1` for MC, `0.170.1+26.4.1` for
       Fabric) and `*_decompiled/.knowledge/{topic}.txt`. See each dir's `_GUIDE.txt`.
 5. **Match Mojang mappings exactly**; never use Yarn names or mix namespaces;
    don't invent APIs — verify against the decompilation if unsure.

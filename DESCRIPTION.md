@@ -47,5 +47,7 @@ Any of the following Minecraft version
 
 | Version |
 | :-----: |
+| 26.4.1  |
+| 26.3    |
 |  26.2   |
 | 1.21.11 |
