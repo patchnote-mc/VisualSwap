@@ -63,6 +63,67 @@
         "#######",
         ".#.#.#."
       ]
+    },
+    "kb_displaced": {
+      "particle": "kb_displaced",
+      "particleColor": {
+        "vanilla": "0xAA9D97A4",
+        "practice": "0xAAFFAA00"
+      },
+      "rows": [
+        "...#...",
+        "..###..",
+        ".#.#.#.",
+        "...#...",
+        "..#....",
+        ".#.....",
+        "......."
+      ]
+    },
+    "sprint_extra": {
+      "particleColor": {
+        "vanilla": "0xFFFFFFFF",
+        "practice": "0xFF00FF00"
+      },
+      "rows": [
+        ".#...#.",
+        "..#...#",
+        "...#..#",
+        "..#...#",
+        ".#...#.",
+        ".......",
+        "......."
+      ]
+    },
+    "sprint_none": {
+      "particleColor": {
+        "vanilla": "0xFFFFFFFF",
+        "practice": "0xFFFF0000"
+      },
+      "rows": [
+        "...#...",
+        "....#..",
+        ".....#.",
+        "....#..",
+        "...#...",
+        ".......",
+        "......."
+      ]
+    },
+    "tick_lock": {
+      "particleColor": {
+        "vanilla": "0xFFFFFFFF",
+        "practice": "0xFF6767FF"
+      },
+      "rows": [
+        "..###..",
+        "..#.#..",
+        ".#####.",
+        ".#...#.",
+        ".#...#.",
+        ".#####.",
+        "......."
+      ]
     }
   }
 }

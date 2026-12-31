@@ -6,7 +6,10 @@
     "GuiItemFlashPreviewMixin",
     "HotbarItemGlowMixin",
     "HotbarSelectMixin",
-    "HudHotbarHighlightMixin"
+    "HudHotbarHighlightMixin",
+    "HudSelectionFrameMixin",
+    "LivingEntityRendererMixin",
+    "OverlayTextureMixin"
   ],
   "injectors": {
     "defaultRequire": 1

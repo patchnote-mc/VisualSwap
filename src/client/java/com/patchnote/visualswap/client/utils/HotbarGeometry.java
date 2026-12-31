@@ -1,5 +1,9 @@
 package com.patchnote.visualswap.client.utils;
 
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
+
 import static com.patchnote.visualswap.client.utils.Constants.HOTBAR_SLOTS;
 import static com.patchnote.visualswap.client.utils.Constants.NO_SLOT;
 
@@ -33,6 +37,19 @@ public final class HotbarGeometry
 
     /// @return the top y of the hotbar slot row.
     public static int slotTop(int guiHeight) { return guiHeight - SLOT_TOP_FROM_BOTTOM; }
+
+    /// The vanilla hotbar selection sprite, drawn at the same coordinates as {@code Hud.extractItemHotbar}.
+    public static final Identifier HOTBAR_SELECTION_SPRITE = Identifier.withDefaultNamespace("hud/hotbar_selection");
+
+    /// Draws the vanilla selection frame around {@code slot}, tinted by {@code argb}. Exact vanilla coordinates:
+    /// {@code x = guiWidth/2 - 91 - 1 + slot*20}, {@code y = guiHeight - 22 - 1}, size {@code 24x23}.
+    public static void blitSelectionFrame(GuiGraphicsExtractor graphics, int slot, int argb)
+    {
+        if (slot < 0 || slot >= HOTBAR_SLOTS) return;
+        int x = graphics.guiWidth() / 2 - BAR_HALF_WIDTH - 1 + slot * SLOT_STRIDE;
+        int y = graphics.guiHeight() - 22 - 1;
+        graphics.blitSprite(GuiPipeline.TEXTURED, HOTBAR_SELECTION_SPRITE, x, y, 24, 23, argb);
+    }
 
     /// Reverse-map a rendered blit's top-left ({@code x}, {@code y}) to its hotbar slot index. The stride/row checks
     /// also exclude the offhand slot (which does not sit on the hotbar row at a multiple of the stride).

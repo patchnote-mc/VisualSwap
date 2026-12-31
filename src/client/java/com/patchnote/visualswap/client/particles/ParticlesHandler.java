@@ -30,7 +30,8 @@ public final class ParticlesHandler
     private enum Tier
     {
         ATTACKED("swap_attacked", 0.12f, 0.18f, 0.70f, 0.22f, 0.10f),
-        CONSECUTIVE("swap_consecutive", 0.15f, 0.16f, 0.72f, 0.28f, 0.14f);
+        CONSECUTIVE("swap_consecutive", 0.15f, 0.16f, 0.72f, 0.28f, 0.14f),
+        DISPLACED("kb_displaced", 0.12f, 0.10f, 0.72f, 0.08f, 0.02f);
 
         private final Identifier sprite;
         private final float baseSize;
@@ -105,6 +106,40 @@ public final class ParticlesHandler
             spawnOne(
                     level, client.particleEngine, tier, sprite, rgb, sizeScale,
                     cx + ox, cy + oy, cz + oz, vx, vy, vz, props.rollLifetime(random), random
+            );
+        }
+    }
+
+
+    /// Short directional kick burst used by knockback displacement: a few mask-shaped particles pushed along the
+    /// extra-knockback vector. Vanilla tint is grey, Practice tint comes from the mask's particleColor.
+    public static void spawnDisplacement(Minecraft client, Entity target, double dirX, double dirZ, float intensity)
+    {
+        ClientLevel level = client.level;
+        if (level == null) return;
+        if (!ModConfig.get().particlesActive()) return;
+
+        TextureAtlasSprite sprite = spriteFor(client, Tier.DISPLACED);
+        int rgb = SwapHitMasks.kbDisplaced().particleColor() & 0xFFFFFF;
+        int count = 5 + Math.round(4.0f * Math.clamp(intensity, 0.0f, 1.0f));
+        double sizeScale = ModConfig.get().getSize();
+        RandomSource random = target.getRandom();
+        double cx = target.getX();
+        double cy = target.getY(0.55);
+        double cz = target.getZ();
+        double speed = 0.10 + 0.10 * Math.clamp(intensity, 0.0f, 1.0f);
+
+        for (int i = 0; i < count; i++)
+        {
+            double along = (random.nextDouble() - 0.25) * 0.8;
+            double ox = dirX * along + random.nextGaussian() * 0.12;
+            double oy = (random.nextDouble() - 0.5) * 0.8;
+            double oz = dirZ * along + random.nextGaussian() * 0.12;
+            spawnOne(
+                    level, client.particleEngine, Tier.DISPLACED, sprite, rgb, sizeScale,
+                    cx + ox, cy + oy, cz + oz,
+                    dirX * speed, 0.02, dirZ * speed,
+                    8 + random.nextInt(8), random
             );
         }
     }

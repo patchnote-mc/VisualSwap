@@ -1,6 +1,7 @@
 package com.patchnote.visualswap.client;
 
 import com.patchnote.visualswap.VisualSwap;
+import com.patchnote.visualswap.client.combat.CombatHandler;
 import com.patchnote.visualswap.client.config.ModConfig;
 import com.patchnote.visualswap.client.hud.HUDHandler;
 import com.patchnote.visualswap.client.hud.click.ItemFlashHandler;
@@ -34,7 +35,7 @@ public class VisualSwapClient implements ClientModInitializer
 
         // event callbacks
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndClientTick);
-        AttackEntityCallback.EVENT.register(this::onInteractEntity);
+        AttackEntityCallback.EVENT.register(this::onAttackEntity);
         UseEntityCallback.EVENT.register(this::onInteractEntity);
     }
 
@@ -52,9 +53,18 @@ public class VisualSwapClient implements ClientModInitializer
         ClickTickTracker.INSTANCE.eventClientTickStart(client);
 
         SwapHandler.INSTANCE.eventTick();
+        CombatHandler.INSTANCE.eventTick(client);
         ItemFlashHandler.eventEndClientTick();
 
         ClickTickTracker.INSTANCE.eventClientTickEnd();
+    }
+
+    private InteractionResult onAttackEntity(Player player, Level level, InteractionHand hand, Entity entity,
+                                             HitResult hitResult)
+    {
+        if (!ModConfig.get().modEnabled || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        CombatHandler.INSTANCE.eventAttackEntity(player, entity);
+        return SwapHandler.INSTANCE.eventInteractEntity(player, entity);
     }
 
     private InteractionResult onInteractEntity(Player player, Level level, InteractionHand hand, Entity entity,
@@ -70,5 +80,6 @@ public class VisualSwapClient implements ClientModInitializer
     {
         ClickTickTracker.INSTANCE.eventReset();
         SwapHandler.INSTANCE.eventReset();
+        CombatHandler.INSTANCE.reset();
     }
 }

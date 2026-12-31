@@ -1,5 +1,6 @@
 package com.patchnote.visualswap.client.mixin;
 
+import com.patchnote.visualswap.client.tracker.HotbarRequestSignal;
 import com.patchnote.visualswap.client.tracker.HotbarSelectSignal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,6 +29,10 @@ public class HotbarSelectMixin
     {
         // In single-player this Inventory bytecode also runs on the integrated-server player (a different thread); only
         // the client player's own selection is a user-driven hotbar switch, so gate on identity.
-        if (this.player == Minecraft.getInstance().player) HotbarSelectSignal.mark();
+        if (this.player == Minecraft.getInstance().player)
+        {
+            HotbarSelectSignal.mark();
+            HotbarRequestSignal.mark(slot);
+        }
     }
 }

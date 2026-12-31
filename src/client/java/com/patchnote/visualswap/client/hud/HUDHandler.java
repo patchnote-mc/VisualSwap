@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 public class HUDHandler
 {
     public static final SwapHitGlyph GLYPH = new SwapHitGlyph();
+    public static final CombatStampGlyph COMBAT_STAMPS = new CombatStampGlyph();
 
     private HUDHandler() { }
 
@@ -17,6 +18,11 @@ public class HUDHandler
                 VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath(VisualSwap.MOD_ID, "swap_hit_glyph"),
                 GLYPH
+        );
+        HudElementRegistry.attachElementAfter(
+                VanillaHudElements.HOTBAR,
+                Identifier.fromNamespaceAndPath(VisualSwap.MOD_ID, "combat_stamps"),
+                COMBAT_STAMPS
         );
     }
 }

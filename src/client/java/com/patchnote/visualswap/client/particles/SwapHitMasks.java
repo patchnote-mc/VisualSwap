@@ -39,6 +39,14 @@ public final class SwapHitMasks
     /// @return the consecutive mask
     public static Mask consecutive() { return get("consecutive"); }
 
+    public static Mask kbDisplaced() { return get("kb_displaced"); }
+
+    public static Mask sprintExtra() { return get("sprint_extra"); }
+
+    public static Mask sprintNone() { return get("sprint_none"); }
+
+    public static Mask tickLock() { return get("tick_lock"); }
+
     /* HELPERS */
 
     private static Mask get(String name)
