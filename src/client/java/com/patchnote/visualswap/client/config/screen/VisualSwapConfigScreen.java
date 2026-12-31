@@ -2,11 +2,13 @@ package com.patchnote.visualswap.client.config.screen;
 
 import com.patchnote.visualswap.client.config.ModConfig;
 import com.patchnote.visualswap.client.config.models.FlashRule;
+import com.patchnote.visualswap.client.config.models.FadeCurve;
 import com.patchnote.visualswap.client.config.models.Preset;
 import com.patchnote.visualswap.client.config.models.PresetType;
 import com.patchnote.visualswap.client.config.screen.widget.*;
 import com.patchnote.visualswap.client.hud.click.ItemFlashPreview;
 import com.patchnote.visualswap.client.screen.modal.ConfirmModal;
+import com.patchnote.visualswap.client.screen.modal.CurvePreviewModal;
 import com.patchnote.visualswap.client.screen.modal.EffectsModal;
 import com.patchnote.visualswap.client.screen.overlay.ColorPickerOverlay;
 import com.patchnote.visualswap.client.screen.overlay.OverlayManager;
@@ -29,6 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -95,6 +98,11 @@ public final class VisualSwapConfigScreen extends Screen
     private boolean workingFlashOnlyOnSwap;
     private boolean workingClearPreviousFlashOnSwap;
     private boolean workingParticlesEnabled;
+    private boolean workingKnockbackDisplacementEnabled;
+    private boolean workingSprintStampEnabled;
+    private boolean workingIFrameRednessEnabled;
+    private boolean workingTickLockoutEnabled;
+    private FadeCurve workingFadeCurve;
 
     /// The saved config as captured on open — the baseline the working state is diffed against to detect unsaved edits,
     /// and the values a "Discard" reverts to.
@@ -108,6 +116,11 @@ public final class VisualSwapConfigScreen extends Screen
     private final boolean savedFlashOnlyOnSwap;
     private final boolean savedClearPreviousFlashOnSwap;
     private final boolean savedParticlesEnabled;
+    private final boolean savedKnockbackDisplacementEnabled;
+    private final boolean savedSprintStampEnabled;
+    private final boolean savedIFrameRednessEnabled;
+    private final boolean savedTickLockoutEnabled;
+    private final FadeCurve savedFadeCurve;
     private final List<FlashRule> savedRules;
 
     /// When set, {@link #init} seeds the rules table from this list (instead of carrying the current rows over) — used
@@ -175,6 +188,11 @@ public final class VisualSwapConfigScreen extends Screen
         this.workingFlashOnlyOnSwap = cfg.flashOnlyOnSwap;
         this.workingClearPreviousFlashOnSwap = cfg.clearPreviousFlashOnSwap;
         this.workingParticlesEnabled = cfg.particlesEnabled;
+        this.workingKnockbackDisplacementEnabled = cfg.knockbackDisplacementEnabled;
+        this.workingSprintStampEnabled = cfg.sprintStampEnabled;
+        this.workingIFrameRednessEnabled = cfg.iFrameRednessEnabled;
+        this.workingTickLockoutEnabled = cfg.tickLockoutEnabled;
+        this.workingFadeCurve = cfg.damageWindowFadeCurve;
 
         this.savedType = cfg.preset;
         this.savedCustom = new Preset(cfg.customPresetData);
@@ -186,6 +204,11 @@ public final class VisualSwapConfigScreen extends Screen
         this.savedFlashOnlyOnSwap = cfg.flashOnlyOnSwap;
         this.savedClearPreviousFlashOnSwap = cfg.clearPreviousFlashOnSwap;
         this.savedParticlesEnabled = cfg.particlesEnabled;
+        this.savedKnockbackDisplacementEnabled = cfg.knockbackDisplacementEnabled;
+        this.savedSprintStampEnabled = cfg.sprintStampEnabled;
+        this.savedIFrameRednessEnabled = cfg.iFrameRednessEnabled;
+        this.savedTickLockoutEnabled = cfg.tickLockoutEnabled;
+        this.savedFadeCurve = cfg.damageWindowFadeCurve;
         this.savedRules = cfg.clickFlashRules.stream().map(FlashRule::new).toList();
         // Each saved rule is its own baseline; working copies inherit the link (copy ctor) to drive per-row markers.
         for (FlashRule saved : this.savedRules) saved.setSavedOrigin(saved);
@@ -371,6 +394,36 @@ public final class VisualSwapConfigScreen extends Screen
                 "gui.visual-swap.clear_previous_flash.help"))
                                        : offTooltip(itemFlashOffSwitch()));
         content.addChild(clearPreviousButton, LayoutSettings::alignHorizontallyCenter);
+
+        CycleButton<FadeCurve> fadeCurveButton = CycleButton.<FadeCurve>builder(
+                        curve -> Component.translatable("gui.visual-swap.fade_curve." + curve.name().toLowerCase(Locale.ROOT)),
+                        this.workingFadeCurve
+                ).withValues(FadeCurve.values()).create(
+                        0, 0, topWidth - CHIP_H, CHIP_H,
+                        Component.translatable("gui.visual-swap.fade_curve.label"),
+                        (button, value) -> {
+                            this.workingFadeCurve = value;
+                            refreshDirtyState();
+                        }
+                );
+        fadeCurveButton.active = modOn && this.workingIFrameRednessEnabled;
+        fadeCurveButton.setTooltip(fadeCurveButton.active
+                ? Tooltip.create(Component.translatable("gui.visual-swap.fade_curve.help"))
+                : offTooltip(modOn && !this.workingIFrameRednessEnabled
+                        ? Component.translatable("gui.visual-swap.effects.i_frame_redness.label")
+                        : modSwitch()));
+        IconButton previewCurvesButton = new IconButton(
+                CHIP_H,
+                Icons.EYE,
+                Component.translatable("gui.visual-swap.tooltip.preview_curves"),
+                () -> CurvePreviewModal.open(this.workingFadeCurve)
+        );
+        previewCurvesButton.active = modOn;
+        if (!modOn) previewCurvesButton.setTooltip(offTooltip(modSwitch()));
+        LinearLayout fadeCurveRow = LinearLayout.horizontal().spacing(0);
+        fadeCurveRow.addChild(fadeCurveButton, LayoutSettings::alignVerticallyMiddle);
+        fadeCurveRow.addChild(previewCurvesButton, LayoutSettings::alignVerticallyMiddle);
+        content.addChild(fadeCurveRow, LayoutSettings::alignHorizontallyCenter);
 
         content.addChild(new SpacerElement(0, 8));
 
@@ -618,6 +671,34 @@ public final class VisualSwapConfigScreen extends Screen
                         v -> this.workingParticlesEnabled = v,
                         () -> this.workingModEnabled,
                         0
+                ), new EffectsModal.Toggle(
+                        Component.translatable("gui.visual-swap.effects.knockback_displacement.label"),
+                        Component.translatable("gui.visual-swap.effects.knockback_displacement.help"),
+                        () -> this.workingKnockbackDisplacementEnabled,
+                        v -> this.workingKnockbackDisplacementEnabled = v,
+                        () -> this.workingModEnabled && this.workingHudEnabled,
+                        1
+                ), new EffectsModal.Toggle(
+                        Component.translatable("gui.visual-swap.effects.sprint_stamp.label"),
+                        Component.translatable("gui.visual-swap.effects.sprint_stamp.help"),
+                        () -> this.workingSprintStampEnabled,
+                        v -> this.workingSprintStampEnabled = v,
+                        () -> this.workingModEnabled && this.workingHudEnabled,
+                        1
+                ), new EffectsModal.Toggle(
+                        Component.translatable("gui.visual-swap.effects.i_frame_redness.label"),
+                        Component.translatable("gui.visual-swap.effects.i_frame_redness.help"),
+                        () -> this.workingIFrameRednessEnabled,
+                        v -> this.workingIFrameRednessEnabled = v,
+                        () -> this.workingModEnabled,
+                        0
+                ), new EffectsModal.Toggle(
+                        Component.translatable("gui.visual-swap.effects.tick_lockout.label"),
+                        Component.translatable("gui.visual-swap.effects.tick_lockout.help"),
+                        () -> this.workingTickLockoutEnabled,
+                        v -> this.workingTickLockoutEnabled = v,
+                        () -> this.workingModEnabled && this.workingHudEnabled,
+                        1
                 )
         );
     }
@@ -879,6 +960,11 @@ public final class VisualSwapConfigScreen extends Screen
         this.workingFlashOnlyOnSwap = this.savedFlashOnlyOnSwap;
         this.workingClearPreviousFlashOnSwap = this.savedClearPreviousFlashOnSwap;
         this.workingParticlesEnabled = this.savedParticlesEnabled;
+        this.workingKnockbackDisplacementEnabled = this.savedKnockbackDisplacementEnabled;
+        this.workingSprintStampEnabled = this.savedSprintStampEnabled;
+        this.workingIFrameRednessEnabled = this.savedIFrameRednessEnabled;
+        this.workingTickLockoutEnabled = this.savedTickLockoutEnabled;
+        this.workingFadeCurve = this.savedFadeCurve;
         this.filterText = "";
         this.pendingRules = this.savedRules;
         this.list = null;
@@ -909,6 +995,11 @@ public final class VisualSwapConfigScreen extends Screen
                 this.workingFlashOnlyOnSwap != this.savedFlashOnlyOnSwap ||
                 this.workingClearPreviousFlashOnSwap != this.savedClearPreviousFlashOnSwap ||
                 this.workingParticlesEnabled != this.savedParticlesEnabled ||
+                this.workingKnockbackDisplacementEnabled != this.savedKnockbackDisplacementEnabled ||
+                this.workingSprintStampEnabled != this.savedSprintStampEnabled ||
+                this.workingIFrameRednessEnabled != this.savedIFrameRednessEnabled ||
+                this.workingTickLockoutEnabled != this.savedTickLockoutEnabled ||
+                this.workingFadeCurve != this.savedFadeCurve ||
                 !this.workingCustom.sameValuesAs(this.savedCustom) || !FlashRule.listsSameValues(
                 currentRules,
                 this.savedRules
@@ -969,6 +1060,11 @@ public final class VisualSwapConfigScreen extends Screen
         cfg.flashOnlyOnSwap = this.workingFlashOnlyOnSwap;
         cfg.clearPreviousFlashOnSwap = this.workingClearPreviousFlashOnSwap;
         cfg.particlesEnabled = this.workingParticlesEnabled;
+        cfg.knockbackDisplacementEnabled = this.workingKnockbackDisplacementEnabled;
+        cfg.sprintStampEnabled = this.workingSprintStampEnabled;
+        cfg.iFrameRednessEnabled = this.workingIFrameRednessEnabled;
+        cfg.tickLockoutEnabled = this.workingTickLockoutEnabled;
+        cfg.damageWindowFadeCurve = this.workingFadeCurve;
         cfg.clickFlashRules = this.list.toRules();
         AutoConfig.getConfigHolder(ModConfig.class).save();
         this.minecraft.setScreenAndShow(this.parent);
