@@ -18,7 +18,8 @@ import org.jspecify.annotations.NonNull;
 import java.util.List;
 import java.util.function.*;
 
-/// Pixel-accurate preview of every HUD glyph over a switchable in-world background.
+/// Pixel-accurate preview of every HUD glyph over a switchable in-world background. A fixed 4x2 grid of equal
+/// 28x16 cells: swap glyphs on the first row, combat stamps on the second.
 public final class GlyphPreview extends AbstractWidget
 {
     private static final Identifier GRASS = background("grass");
@@ -27,24 +28,30 @@ public final class GlyphPreview extends AbstractWidget
     private static final int SKY_TEXTURE_SIZE = 555;
 
     private static final int GLYPH_SCALE = 1;
-    private static final int TILE_HEIGHT = 16;
-    private static final int TILE_WIDTH = 16;
-    private static final int CONSECUTIVE_TILE_WIDTH = 28;
-    private static final int TILE_GAP = 6;
+    private static final int CELL_WIDTH = 28;
+    private static final int CELL_HEIGHT = 16;
+    private static final int COLUMNS = 4;
+    private static final int CELL_GAP = 4;
+    private static final int ROW_GAP = 2;
     private static final int BORDER = 0xFF8A8A94;
     private static final int BORDER_HOVERED = 0xFFFFFFFF;
     private static final int BACKGROUND_ZOOM = 3;
     private static final int COUNTER_GAP = 3;
     private static final int COUNTER_BARS = 2;
+
     private static final List<Entry> ENTRIES = List.of(
-            new Entry(SwapHitMasks.possible(), TILE_WIDTH, "gui.visual-swap.glyph.possible"),
-            new Entry(SwapHitMasks.attacked(), TILE_WIDTH, "gui.visual-swap.glyph.attacked"),
-            new Entry(SwapHitMasks.consecutive(), CONSECUTIVE_TILE_WIDTH, "gui.visual-swap.glyph.consecutive"),
-            new Entry(SwapHitMasks.failed(), TILE_WIDTH, "gui.visual-swap.glyph.failed")
+            new Entry(SwapHitMasks.possible(), "gui.visual-swap.glyph.possible"),
+            new Entry(SwapHitMasks.attacked(), "gui.visual-swap.glyph.attacked"),
+            new Entry(SwapHitMasks.consecutive(), "gui.visual-swap.glyph.consecutive"),
+            new Entry(SwapHitMasks.failed(), "gui.visual-swap.glyph.failed"),
+            new Entry(SwapHitMasks.kbDisplaced(), "gui.visual-swap.glyph.kb_displaced"),
+            new Entry(SwapHitMasks.sprintExtra(), "gui.visual-swap.glyph.sprint_extra"),
+            new Entry(SwapHitMasks.sprintNone(), "gui.visual-swap.glyph.sprint_none"),
+            new Entry(SwapHitMasks.tickLock(), "gui.visual-swap.glyph.tick_lock")
     );
 
-    public static final int WIDTH = ENTRIES.stream().mapToInt(Entry::width).sum() + (ENTRIES.size() - 1) * TILE_GAP;
-    public static final int HEIGHT = TILE_HEIGHT;
+    public static final int WIDTH = COLUMNS * CELL_WIDTH + (COLUMNS - 1) * CELL_GAP;
+    public static final int HEIGHT = 2 * CELL_HEIGHT + ROW_GAP;
 
     private final Supplier<PresetType> preset;
     private final ToIntFunction<String> color;
@@ -71,12 +78,16 @@ public final class GlyphPreview extends AbstractWidget
     {
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
-        int x = getX();
-        for (Entry entry : ENTRIES)
+        for (int i = 0; i < ENTRIES.size(); i++)
         {
-            boolean hovered = mouseX >= x && mouseX < x + entry.width()
-                    && mouseY >= getY() && mouseY < getY() + TILE_HEIGHT;
-            drawTile(graphics, entry, x, getY(), hovered);
+            int col = i % COLUMNS;
+            int row = i / COLUMNS;
+            int x = getX() + col * (CELL_WIDTH + CELL_GAP);
+            int y = getY() + row * (CELL_HEIGHT + ROW_GAP);
+            Entry entry = ENTRIES.get(i);
+            boolean hovered = mouseX >= x && mouseX < x + CELL_WIDTH
+                    && mouseY >= y && mouseY < y + CELL_HEIGHT;
+            drawTile(graphics, entry, x, y, hovered);
             if (hovered)
             {
                 this.overlays.showTooltip(TooltipOverlay.of(
@@ -84,7 +95,6 @@ public final class GlyphPreview extends AbstractWidget
                         List.of(Component.translatable(entry.tooltipKey()))
                 ).positionNear(mouseX, mouseY));
             }
-            x += entry.width() + TILE_GAP;
         }
     }
 
@@ -92,7 +102,7 @@ public final class GlyphPreview extends AbstractWidget
     public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick)
     {
         if (!this.preset.get().isCustom()) return;
-        Entry entry = entryAt(event.x());
+        Entry entry = entryAt(event.x(), event.y());
         if (entry != null) this.onSelect.accept(entry.mask().name(), event.hasShiftDown());
     }
 
@@ -105,15 +115,15 @@ public final class GlyphPreview extends AbstractWidget
                 GuiPipeline.DEFAULT,
                 x - 1,
                 y - 1,
-                x + entry.width() + 1,
-                y + TILE_HEIGHT + 1,
+                x + CELL_WIDTH + 1,
+                y + CELL_HEIGHT + 1,
                 this.active && hovered ? BORDER_HOVERED : BORDER
         );
 
         Identifier background = this.sky.getAsBoolean() ? SKY : GRASS;
         int textureSize = this.sky.getAsBoolean() ? SKY_TEXTURE_SIZE : GRASS_TEXTURE_SIZE;
-        int innerWidth = entry.width() - 2 * inset;
-        int innerHeight = TILE_HEIGHT - 2 * inset;
+        int innerWidth = CELL_WIDTH - 2 * inset;
+        int innerHeight = CELL_HEIGHT - 2 * inset;
         int cropWidth = textureSize / BACKGROUND_ZOOM;
         int cropHeight = Math.max(1, cropWidth * innerHeight / innerWidth);
         if (cropHeight > textureSize / BACKGROUND_ZOOM)
@@ -138,8 +148,8 @@ public final class GlyphPreview extends AbstractWidget
                 textureSize
         );
 
-        int left = x + (entry.width() - mask.width() * GLYPH_SCALE) / 2;
-        int top = y + (TILE_HEIGHT - mask.height() * GLYPH_SCALE) / 2;
+        int left = x + (CELL_WIDTH - mask.width() * GLYPH_SCALE) / 2;
+        int top = y + (CELL_HEIGHT - mask.height() * GLYPH_SCALE) / 2;
         PresetType type = this.preset.get();
         int glyphColor = switch (type)
         {
@@ -197,15 +207,15 @@ public final class GlyphPreview extends AbstractWidget
         }
     }
 
-    private Entry entryAt(double mouseX)
+    private Entry entryAt(double mouseX, double mouseY)
     {
-        int x = getX();
-        for (Entry entry : ENTRIES)
-        {
-            if (mouseX >= x && mouseX < x + entry.width()) return entry;
-            x += entry.width() + TILE_GAP;
-        }
-        return null;
+        int col = (int) Math.floor((mouseX - getX()) / (CELL_WIDTH + CELL_GAP));
+        int row = (int) Math.floor((mouseY - getY()) / (CELL_HEIGHT + ROW_GAP));
+        if (col < 0 || col >= COLUMNS || row < 0 || row >= 2) return null;
+        int x = getX() + col * (CELL_WIDTH + CELL_GAP);
+        int y = getY() + row * (CELL_HEIGHT + ROW_GAP);
+        if (mouseX >= x + CELL_WIDTH || mouseY >= y + CELL_HEIGHT) return null;
+        return ENTRIES.get(row * COLUMNS + col);
     }
 
     private static Identifier background(String name)
@@ -219,5 +229,5 @@ public final class GlyphPreview extends AbstractWidget
     @Override
     protected void updateWidgetNarration(@NonNull NarrationElementOutput output) { }
 
-    private record Entry(SwapHitMasks.Mask mask, int width, String tooltipKey) { }
+    private record Entry(SwapHitMasks.Mask mask, String tooltipKey) { }
 }

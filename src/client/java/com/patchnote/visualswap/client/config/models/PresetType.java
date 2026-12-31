@@ -11,15 +11,18 @@ public enum PresetType
 {
     VANILLA(
             0.8, 0x35FFFFFF, 0x95FFFFFF, 0xFFFFFFFF, //
-            new GlyphColors(0xFFFFFFFF, 0xFFFFFFFF, 0xFFF85A5A, 0xFFFFFFFF)
+            new GlyphColors(0xFFFFFFFF, 0xFFFFFFFF, 0xFFF85A5A, 0xFFFFFFFF,
+                    0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF)
     ),
     PRACTICE(
             1.5, 0xFFFEA82F, 0xFFFF2E00, 0xFFFCFFF7, //
-            new GlyphColors(0xFF6767FF, 0xFF00FF00, 0xFFFF0000, 0xFFFFAA00)
+            new GlyphColors(0xFF6767FF, 0xFF00FF00, 0xFFFF0000, 0xFFFFAA00,
+                    0xFFFFAA00, 0xFF00FF00, 0xFFFF0000, 0xFF6767FF)
     ),
     CUSTOM(
             1.5, 0xA6DBDAEA, 0xA6DDC3D0, 0xFF9B2915, //
-            new GlyphColors(0xFFC77DFF, 0xFF42E8E0, 0xFFFF4567, 0xFFFFC857)
+            new GlyphColors(0xFFC77DFF, 0xFF42E8E0, 0xFFFF4567, 0xFFFFC857,
+                    0xFFFFC857, 0xFF42E8E0, 0xFFFF4567, 0xFFC77DFF)
     );
 
     private final double size;
@@ -65,6 +68,10 @@ public enum PresetType
             case "attacked" -> this.glyphColors.attacked();
             case "failed" -> this.glyphColors.failed();
             case "consecutive" -> this.glyphColors.consecutive();
+            case "kb_displaced" -> this.glyphColors.kbDisplaced();
+            case "sprint_extra" -> this.glyphColors.sprintExtra();
+            case "sprint_none" -> this.glyphColors.sprintNone();
+            case "tick_lock" -> this.glyphColors.tickLock();
             default -> this.glyphColors.possible();
         };
     }
@@ -85,9 +92,14 @@ public enum PresetType
                 this.glyphColors.possible(),
                 this.glyphColors.attacked(),
                 this.glyphColors.failed(),
-                this.glyphColors.consecutive()
+                this.glyphColors.consecutive(),
+                this.glyphColors.kbDisplaced(),
+                this.glyphColors.sprintExtra(),
+                this.glyphColors.sprintNone(),
+                this.glyphColors.tickLock()
         );
     }
 
-    private record GlyphColors(int possible, int attacked, int failed, int consecutive) { }
+    private record GlyphColors(int possible, int attacked, int failed, int consecutive,
+                               int kbDisplaced, int sprintExtra, int sprintNone, int tickLock) { }
 }

@@ -13,6 +13,10 @@ public final class Preset
     private int attackedGlyphColor;
     private int failedGlyphColor;
     private int consecutiveGlyphColor;
+    private int kbDisplacedGlyphColor;
+    private int sprintExtraGlyphColor;
+    private int sprintNoneGlyphColor;
+    private int tickLockGlyphColor;
 
     public Preset() { }  // for the (de)serializer
 
@@ -24,6 +28,14 @@ public final class Preset
     public Preset(double sizeMultiplier, int fromColor, int toColor, int glyphColor, int attackedGlyphColor,
                   int failedGlyphColor, int consecutiveGlyphColor)
     {
+        this(sizeMultiplier, fromColor, toColor, glyphColor, attackedGlyphColor, failedGlyphColor, consecutiveGlyphColor,
+                consecutiveGlyphColor, attackedGlyphColor, failedGlyphColor, glyphColor);
+    }
+
+    public Preset(double sizeMultiplier, int fromColor, int toColor, int glyphColor, int attackedGlyphColor,
+                  int failedGlyphColor, int consecutiveGlyphColor, int kbDisplacedGlyphColor,
+                  int sprintExtraGlyphColor, int sprintNoneGlyphColor, int tickLockGlyphColor)
+    {
         this.sizeMultiplier = sizeMultiplier;
         this.fromColor = fromColor;
         this.toColor = toColor;
@@ -31,6 +43,10 @@ public final class Preset
         this.attackedGlyphColor = attackedGlyphColor;
         this.failedGlyphColor = failedGlyphColor;
         this.consecutiveGlyphColor = consecutiveGlyphColor;
+        this.kbDisplacedGlyphColor = kbDisplacedGlyphColor;
+        this.sprintExtraGlyphColor = sprintExtraGlyphColor;
+        this.sprintNoneGlyphColor = sprintNoneGlyphColor;
+        this.tickLockGlyphColor = tickLockGlyphColor;
     }
 
     public Preset(Preset other)
@@ -42,7 +58,11 @@ public final class Preset
                 other.glyphColor,
                 other.attackedGlyphColor,
                 other.failedGlyphColor,
-                other.consecutiveGlyphColor
+                other.consecutiveGlyphColor,
+                other.kbDisplacedGlyphColor,
+                other.sprintExtraGlyphColor,
+                other.sprintNoneGlyphColor,
+                other.tickLockGlyphColor
         );
     }
 
@@ -63,6 +83,10 @@ public final class Preset
             case "attacked" -> this.attackedGlyphColor;
             case "failed" -> this.failedGlyphColor;
             case "consecutive" -> this.consecutiveGlyphColor;
+            case "kb_displaced" -> this.kbDisplacedGlyphColor;
+            case "sprint_extra" -> this.sprintExtraGlyphColor;
+            case "sprint_none" -> this.sprintNoneGlyphColor;
+            case "tick_lock" -> this.tickLockGlyphColor;
             default -> this.glyphColor;
         };
     }
@@ -98,6 +122,10 @@ public final class Preset
             case "attacked" -> this.attackedGlyphColor = glyphColor;
             case "failed" -> this.failedGlyphColor = glyphColor;
             case "consecutive" -> this.consecutiveGlyphColor = glyphColor;
+            case "kb_displaced" -> this.kbDisplacedGlyphColor = glyphColor;
+            case "sprint_extra" -> this.sprintExtraGlyphColor = glyphColor;
+            case "sprint_none" -> this.sprintNoneGlyphColor = glyphColor;
+            case "tick_lock" -> this.tickLockGlyphColor = glyphColor;
             default -> this.glyphColor = glyphColor;
         }
         return this;
@@ -110,6 +138,10 @@ public final class Preset
         if (this.attackedGlyphColor == 0) this.attackedGlyphColor = this.glyphColor;
         if (this.failedGlyphColor == 0) this.failedGlyphColor = this.glyphColor;
         if (this.consecutiveGlyphColor == 0) this.consecutiveGlyphColor = this.glyphColor;
+        if (this.kbDisplacedGlyphColor == 0) this.kbDisplacedGlyphColor = this.consecutiveGlyphColor;
+        if (this.sprintExtraGlyphColor == 0) this.sprintExtraGlyphColor = this.attackedGlyphColor;
+        if (this.sprintNoneGlyphColor == 0) this.sprintNoneGlyphColor = this.failedGlyphColor;
+        if (this.tickLockGlyphColor == 0) this.tickLockGlyphColor = this.glyphColor;
     }
 
     /* COMPARISON */
@@ -125,6 +157,10 @@ public final class Preset
                 && this.glyphColor == other.glyphColor
                 && this.attackedGlyphColor == other.attackedGlyphColor
                 && this.failedGlyphColor == other.failedGlyphColor
-                && this.consecutiveGlyphColor == other.consecutiveGlyphColor;
+                && this.consecutiveGlyphColor == other.consecutiveGlyphColor
+                && this.kbDisplacedGlyphColor == other.kbDisplacedGlyphColor
+                && this.sprintExtraGlyphColor == other.sprintExtraGlyphColor
+                && this.sprintNoneGlyphColor == other.sprintNoneGlyphColor
+                && this.tickLockGlyphColor == other.tickLockGlyphColor;
     }
 }
